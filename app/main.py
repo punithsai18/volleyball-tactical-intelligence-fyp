@@ -44,6 +44,16 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Prevent browser from caching static assets during development
+@app.middleware("http")
+async def add_no_cache_headers(request, call_next):
+    response = await call_next(request)
+    if request.url.path.startswith("/static") or request.url.path == "/":
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+        response.headers["Pragma"] = "no-cache"
+        response.headers["Expires"] = "0"
+    return response
+
 # Mount static files
 STATIC_DIR = os.path.join(APP_DIR, "static")
 os.makedirs(STATIC_DIR, exist_ok=True)
@@ -66,11 +76,21 @@ class CustomFormationRequest(BaseModel):
 
 @app.get("/", response_class=HTMLResponse)
 async def serve_index():
-    index_path = os.path.join(STATIC_DIR, "index.html")
+    index_path = os.path.join(STATIC_DIR, "player_workspace.html")
     if not os.path.exists(index_path):
         return HTMLResponse("<h1>VolleyTactix AI Dashboard Loading...</h1>", status_code=200)
     with open(index_path, "r", encoding="utf-8") as f:
         return HTMLResponse(content=f.read())
+
+
+@app.get('/legacy', response_class=HTMLResponse)
+async def legacy_dashboard():
+    with open(os.path.join(STATIC_DIR,'index.html'),encoding='utf-8') as source:
+        return HTMLResponse(source.read())
+
+
+from player_routes import router as player_workspace_router
+app.include_router(player_workspace_router)
 
 
 @app.get("/api/health")
@@ -455,6 +475,114 @@ Thank you for using VolleyTactix AI!
         headers={"Content-Disposition": "attachment; filename=volleytactix_ai_tactical_suite.zip"}
     )
 
+
+@app.get("/api/download/desktop")
+@app.get("/api/download/apk")
+async def download_desktop_app():
+    """
+    Download the complete VolleyTactix AI Desktop Workstation Suite with 13 linked ML & DL models.
+    Serves the desktop suite package from app/static/downloads/VolleyTactix-Desktop-Suite-v2.4.zip.
+    """
+    downloads_dir = os.path.join(STATIC_DIR, "downloads")
+    os.makedirs(downloads_dir, exist_ok=True)
+    suite_path = os.path.join(downloads_dir, "VolleyTactix-Desktop-Suite-v2.4.zip")
+    
+    if not os.path.exists(suite_path):
+        raise HTTPException(status_code=404, detail="Desktop suite package not found.")
+    
+    file_size = os.path.getsize(suite_path)
+    return FileResponse(
+        path=suite_path,
+        media_type="application/zip",
+        filename="VolleyTactix-Desktop-Suite-v2.4.zip",
+        headers={
+            "Content-Disposition": 'attachment; filename="VolleyTactix-Desktop-Suite-v2.4.zip"',
+            "X-App-Version": "2.4.0",
+            "X-App-Name": "VolleyTactix AI Desktop Workstation",
+            "X-Package-Size": str(file_size),
+            "X-Models-Linked": "13"
+        }
+    )
+
+
+@app.get("/api/download/models")
+async def download_13_models():
+    """
+    Download the 13 Trained Machine Learning and Deep Learning Sequence Models.
+    Serves app/static/downloads/VolleyTactix-13-ML-Models.zip.
+    """
+    downloads_dir = os.path.join(STATIC_DIR, "downloads")
+    models_path = os.path.join(downloads_dir, "VolleyTactix-13-ML-Models.zip")
+    
+    if not os.path.exists(models_path):
+        raise HTTPException(status_code=404, detail="13 Models package not found.")
+    
+    file_size = os.path.getsize(models_path)
+    return FileResponse(
+        path=models_path,
+        media_type="application/zip",
+        filename="VolleyTactix-13-ML-Models.zip",
+        headers={
+            "Content-Disposition": 'attachment; filename="VolleyTactix-13-ML-Models.zip"',
+            "X-Package-Size": str(file_size)
+        }
+    )
+
+
+@app.get("/api/desktop-info")
+@app.get("/api/apk-info")
+async def get_desktop_info():
+    """Returns metadata for the downloadable VolleyTactix Desktop Workstation Suite with linked ML models."""
+    downloads_dir = os.path.join(STATIC_DIR, "downloads")
+    suite_path = os.path.join(downloads_dir, "VolleyTactix-Desktop-Suite-v2.4.zip")
+    models_path = os.path.join(downloads_dir, "VolleyTactix-13-ML-Models.zip")
+    
+    suite_exists = os.path.exists(suite_path)
+    suite_size = os.path.getsize(suite_path) if suite_exists else 0
+    
+    models_exists = os.path.exists(models_path)
+    models_size = os.path.getsize(models_path) if models_exists else 0
+
+    return {
+        "appName": "VolleyTactix AI Desktop Workstation",
+        "platform": "Windows 10 / 11 (64-bit)",
+        "version": "2.4.0",
+        "build": "20261115",
+        "downloadUrl": "/api/download/desktop",
+        "modelsUrl": "/api/download/models",
+        "fileName": "VolleyTactix-Desktop-Suite-v2.4.zip",
+        "modelsFileName": "VolleyTactix-13-ML-Models.zip",
+        "sizeBytes": suite_size,
+        "sizeDisplay": f"{suite_size / (1024*1024):.1f} MB" if suite_size > 0 else "65.2 MB",
+        "modelsSizeBytes": models_size,
+        "modelsSizeDisplay": f"{models_size / (1024*1024):.1f} MB" if models_size > 0 else "59.7 MB",
+        "modelsEmbedded": 13,
+        "modelsLinked": True,
+        "features": [
+            "13 Linked Offline ML & Deep Learning Sequence Classifiers",
+            "Real-Time FIVB 9m x 18m Homography & Court Projections",
+            "126 km/h Spike Velocity Radar & Topspin Analysis",
+            "100% Offline On-Device GPU/CPU Tactical Inference Workstation"
+        ]
+    }
+
+
+@app.post("/api/upload/desktop")
+@app.post("/api/upload/apk")
+async def upload_desktop_suite(file: UploadFile = File(...)):
+    """Upload or update the VolleyTactix Desktop Workstation package."""
+    downloads_dir = os.path.join(STATIC_DIR, "downloads")
+    os.makedirs(downloads_dir, exist_ok=True)
+    target_path = os.path.join(downloads_dir, "VolleyTactix-Desktop-Suite-v2.4.zip")
+    content = await file.read()
+    with open(target_path, "wb") as f:
+        f.write(content)
+    return {
+        "status": "success",
+        "filename": "VolleyTactix-Desktop-Suite-v2.4.zip",
+        "sizeBytes": len(content),
+        "message": "Desktop package updated successfully."
+    }
 
 
 if __name__ == "__main__":

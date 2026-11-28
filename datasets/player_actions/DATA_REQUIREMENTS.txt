@@ -1,0 +1,20 @@
+Individual-player action training data
+
+Required classes: set, pass, serve, spike, block, dig, unknown.
+Unknown must include observed non-action player movement, not absent or missing players.
+
+annotations.csv is an empty schema, not a labeled dataset. Supply one reviewed row per player-action interval:
+video: path to the original match video relative to this directory, or an absolute path.
+source_group: original match/source identity. Keep every clip from the same source in one split.
+split: train, val, or test. Do not choose thresholds or epochs using test data.
+player_id: verified player identity within that source video.
+start_frame/end_frame: zero-based inclusive start, exclusive end.
+action: one of the seven classes above.
+boxes_json: path to the player's observed per-frame pixel boxes; JSON maps source frame numbers to [x1,y1,x2,y2].
+reviewed: true only after human review of the action, interval and player.
+
+Provide enough continuous tracked RGB frames to form 16-frame, 224x224 player clips. Current inference consumes consecutive source frames, RGB scaled to [0,1], input [1,3,16,224,224]. Missing detections break the sequence and must not be invented.
+For action-count evaluation, supply continuous held-out annotated intervals, including repeated actions, pauses and unknown segments. Clip accuracy alone does not validate event counts.
+
+Current team labels (Coordinated_Attack, Coordinated_Defence, Spacing_Breakdown, etc.) do not identify individual actions and must not be relabeled as spike, dig, etc.
+The app currently requires a seven-class TorchScript checkpoint plus a matching SHA-256 contract and counting-validation report. Do not mark an untested model validated or display placeholder counts.

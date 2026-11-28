@@ -1,0 +1,9 @@
+{
+  "purpose": "Visually reviewed workflow fixture, NOT detector ground truth or training data. Bboxes locate the six red/white teammates in the first source frame.",
+  "source": "app/static/raw_match_sample.mp4",
+  "court_polygon": [[0.22,0.49],[0.78,0.49],[0.97,0.94],[0.05,0.94]],
+  "team_selections": [[4,360,110,554],[1065,394,1196,608],[637,398,721,619],[439,287,504,520],[745,263,819,537],[606,367,663,572]],
+  "selection": [637,398,721,619],
+  "jersey": "22",
+  "notes": "The off-court left red player is intentionally included after review. Referees and yellow/blue opponents are not team members. Jersey 22 is visible on the white-shirt player; automated QA does not claim user verification."
+}

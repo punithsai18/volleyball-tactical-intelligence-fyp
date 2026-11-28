@@ -33,6 +33,8 @@ if APP_DIR not in sys.path:
     sys.path.insert(0, APP_DIR)
 
 import model_service
+from ball_tracker import BallTracker, CourtHomography
+from player_tracker import PlayerTracker, PlayerVisualizer, TrackedPlayer
 
 # Output storage directory
 OUTPUTS_DIR = os.path.join(APP_DIR, "static", "outputs")
@@ -82,7 +84,8 @@ def process_video_file(
     output_filename: str,
     model_key: str = "hist_gradient_boosting",
     max_duration_sec: float = 12.0,
-    stride: int = 1
+    stride: int = 1,
+    progress_callback=None
 ) -> Dict[str, Any]:
     """
     Process an uploaded video: detect players, track ball, run model inference,
@@ -102,7 +105,8 @@ def process_video_file(
     orig_w = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
     orig_h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
     
-    max_frames_to_process = min(total_frames, int(max_duration_sec * fps))
+    available_frames = total_frames if total_frames > 0 else math.inf
+    max_frames_to_process = available_frames if max_duration_sec <= 0 else min(available_frames, int(max_duration_sec * fps))
 
     # Standard render resolution: 1280x720 for crisp broadcast tactical overlay
     out_w = 1280
@@ -135,14 +139,21 @@ def process_video_file(
     # Tracking storage
     raw_history: List[List[float]] = []  # List of 14-dim rows
     ball_trail: List[Tuple[int, int]] = []
-    prev_near_players: List[Tuple[float, float, float, float, float, float]] = []
     
+    # Initialize robust ball tracker and playing player tracker with court homography
+    court_homography = CourtHomography.from_standard_broadcast(width=out_w, height=out_h)
+    ball_tracker = BallTracker(homography=court_homography, fps=fps)
+    player_tracker = PlayerTracker(homography=court_homography, track_opponent=False)
+
     window_predictions: List[Dict[str, Any]] = []
     
-    current_tactic = "Coordinated Attack"
-    current_conf = 0.78
-    current_entropy = 0.52
-    current_color = BGR_TACTIC_COLORS["Coordinated Attack"]
+    current_tactic = "Unclassified"
+    current_conf = 0.0
+    current_entropy = 0.0
+    current_color = BGR_TACTIC_COLORS["Unclassified"]
+    player_observations = []
+    player_portraits = {}
+    inference_errors = 0
     
     frame_idx = 0
     start_time = time.time()
@@ -163,75 +174,50 @@ def process_video_file(
             frame = cv2.resize(frame, (out_w, out_h))
             overlay = frame.copy()
 
-            # 1. Run Person Detection (imgsz 480 for fast responsive CPU performance)
-            person_boxes = []
-            try:
-                results = pose_model.predict(frame, conf=0.20, classes=[0], imgsz=480, verbose=False)[0]
-                if results.boxes is not None and len(results.boxes) > 0:
-                    xyxy = results.boxes.xyxy.cpu().numpy()
-                    confs = results.boxes.conf.cpu().numpy()
-                    for box, c in zip(xyxy, confs):
-                        x1, y1, x2, y2 = box
-                        # Filter out boxes too small or invalid
-                        if (y2 - y1) > 40 and (x2 - x1) > 15:
-                            person_boxes.append((x1, y1, x2, y2, c))
-            except Exception as e:
-                pass
-
-            # Segregate Near Team vs Far Team (Near team is lower court)
-            near_players = []
-            far_players = []
-            for (x1, y1, x2, y2, c) in person_boxes:
-                foot_y = y2
-                foot_x = (x1 + x2) / 2.0
-                if foot_y > out_h * 0.40:
-                    near_players.append((foot_x, foot_y, x1, y1, x2, y2))
-                else:
-                    far_players.append((foot_x, foot_y, x1, y1, x2, y2))
-
-            # Temporal smoothing: if near team count dropped abruptly, interpolate from previous frame
-            if len(near_players) < 4 and len(prev_near_players) >= 4:
-                near_players = prev_near_players
-            else:
-                near_players.sort(key=lambda p: p[0])
-                near_players = near_players[:6]
-                if len(near_players) > 0:
-                    prev_near_players = near_players
+            # 1. Run Strict Playing Player Detection (Excludes crowd, referees, benches)
+            tracked_players = player_tracker.update(frame, frame_idx)
+            near_players = [p for p in tracked_players if p.team == "near"]
+            far_players = [p for p in tracked_players if p.team == "far"]
+            player_observations.append(dict(frame=frame_idx, players=[dict(
+                track_id=p.track_id, confidence=float(p.conf), role=p.role, lost_frames=p.lost_frames)
+                for p in near_players]))
+            for player in near_players:
+                tid = str(player.track_id)
+                if tid not in player_portraits and player.lost_frames == 0 and player.conf >= .25:
+                    x1,y1,x2,y2 = map(int, player.bbox)
+                    crop = frame[max(0,y1):min(out_h,y2), max(0,x1):min(out_w,x2)]
+                    if crop.size:
+                        portrait_name = f"{os.path.splitext(output_filename)[0]}_track_{tid}.jpg"
+                        if cv2.imwrite(os.path.join(OUTPUTS_DIR,portrait_name),crop):
+                            player_portraits[tid] = f"/static/outputs/{portrait_name}"
 
             if len(near_players) >= 4:
                 frames_with_team_track += 1
             total_near_players += len(near_players)
             max_near_players = max(max_near_players, len(near_players))
 
-            # 2. Run Ball Detection
-            ball_pos: Optional[Tuple[float, float]] = None
-            if ball_model is not None and frame_idx % 2 == 0:
-                try:
-                    b_res = ball_model.predict(frame, conf=0.03, imgsz=480, verbose=False)[0]
-                    if b_res.boxes is not None and len(b_res.boxes) > 0:
-                        b_xyxy = b_res.boxes.xyxy.cpu().numpy()
-                        bx1, by1, bx2, by2 = b_xyxy[0]
-                        ball_pos = ((bx1 + bx2) / 2.0, (by1 + by2) / 2.0)
-                except Exception:
-                    pass
+            # 2. Run Robust Ball Tracking with Homography Speed Estimation
+            ball_telem = ball_tracker.process_frame(frame, frame_idx)
+            ball_pos = ball_telem.center_px
 
-            if ball_pos is not None:
+            if ball_telem.detected:
                 frames_with_ball += 1
-                ball_trail.append((int(ball_pos[0]), int(ball_pos[1])))
-                if len(ball_trail) > 14:
-                    ball_trail.pop(0)
+                if ball_pos:
+                    ball_trail.append((int(ball_pos[0]), int(ball_pos[1])))
+                    if len(ball_trail) > 18:
+                        ball_trail.pop(0)
 
             # Build 14-dim coordinate row for model sequence
             scale_x = 1600.0 / out_w
             scale_y = 900.0 / out_h
 
-            b_x = ball_pos[0] * scale_x if ball_pos else 800.0
-            b_y = ball_pos[1] * scale_y if ball_pos else 300.0
+            b_x = ball_pos[0] * scale_x if ball_pos else np.nan
+            b_y = ball_pos[1] * scale_y if ball_pos else np.nan
 
             row = [b_x, b_y]
             for i in range(6):
                 if i < len(near_players):
-                    px, py, _, _, _, _ = near_players[i]
+                    px, py = near_players[i].foot_px
                     row.extend([px * scale_x, py * scale_y])
                 else:
                     row.extend([np.nan, np.nan])
@@ -251,6 +237,9 @@ def process_video_file(
 
                     time_sec = round(frame_idx / fps, 1)
                     window_predictions.append({
+                        "frame": frame_idx,
+                        "start_frame": frame_idx-28,
+                        "end_frame": frame_idx+1,
                         "second": time_sec,
                         "window_idx": len(window_predictions) + 1,
                         "tactic": current_tactic,
@@ -259,50 +248,55 @@ def process_video_file(
                         "color": HEX_TACTIC_COLORS.get(current_tactic, "#64748b")
                     })
                 except Exception:
-                    pass
+                    inference_errors += 1
+                    current_tactic, current_conf, current_entropy = "Unclassified", 0., 0.
+                    current_color = BGR_TACTIC_COLORS["Unclassified"]
+                    window_predictions.append(dict(frame=frame_idx,start_frame=frame_idx-28,end_frame=frame_idx+1,second=round(frame_idx/fps,3),
+                        window_idx=len(window_predictions)+1,tactic="Unclassified",confidence=0.,entropy=0.,color="#64748b"))
 
             # -------------------------------------------------------------------
             # 4. Draw Broadcast Tactical Overlays on Frame
             # -------------------------------------------------------------------
 
-            # A. Draw Far Team Bounding Boxes (Red)
-            for (fx, fy, x1, y1, x2, y2) in far_players:
-                cv2.rectangle(frame, (int(x1), int(y1)), (int(x2), int(y2)), (50, 50, 220), 1, cv2.LINE_AA)
+            # A. Draw ONLY Playing Players with sleek corner brackets & badges (NO CONNECTION LINES)
+            frame = PlayerVisualizer.draw_players(frame, tracked_players)
 
-            # B. Draw Near Team Formation Lines (MST Mesh)
-            if len(near_players) >= 2:
-                pts = np.array([[p[0], p[1]] for p in near_players], dtype=float)
-                diffs = pts[:, None, :] - pts[None, :, :]
-                dists = np.linalg.norm(diffs, axis=-1)
-                for i in range(len(pts)):
-                    for j in range(i + 1, len(pts)):
-                        if dists[i, j] < 300:
-                            p1 = (int(pts[i][0]), int(pts[i][1]))
-                            p2 = (int(pts[j][0]), int(pts[j][1]))
-                            cv2.line(overlay, p1, p2, (248, 189, 56), 2, cv2.LINE_AA)
-
-            # Blend formation lines
-            cv2.addWeighted(overlay, 0.65, frame, 0.35, 0, frame)
-
-            # C. Draw Near Team Player Badges
-            for idx, (px, py, x1, y1, x2, y2) in enumerate(near_players):
-                cv2.rectangle(frame, (int(x1), int(y1)), (int(x2), int(y2)), (220, 130, 20), 2, cv2.LINE_AA)
-                cx, cy = int(px), int(y1) - 10
-                cv2.circle(frame, (cx, cy), 12, (220, 130, 20), -1, cv2.LINE_AA)
-                cv2.circle(frame, (cx, cy), 12, (255, 255, 255), 1, cv2.LINE_AA)
-                cv2.putText(frame, f"P{idx+1}", (cx - 8, cy + 4), cv2.FONT_HERSHEY_SIMPLEX, 0.35, (255, 255, 255), 1, cv2.LINE_AA)
-
-            # D. Draw Ball Trail & Marker
+            # D. Draw Ball Trail & Glowing Bounding Box
             if len(ball_trail) >= 2:
                 for b_i in range(len(ball_trail) - 1):
                     alpha = (b_i + 1) / len(ball_trail)
                     thickness = int(1 + alpha * 3)
-                    cv2.line(frame, ball_trail[b_i], ball_trail[b_i + 1], (0, 230, 255), thickness, cv2.LINE_AA)
+                    p1 = (int(ball_trail[b_i][0]), int(ball_trail[b_i][1]))
+                    p2 = (int(ball_trail[b_i + 1][0]), int(ball_trail[b_i + 1][1]))
+                    cv2.line(frame, p1, p2, (0, 230, 255), thickness, cv2.LINE_AA)
 
             if ball_pos is not None:
-                bx, by = int(ball_pos[0]), int(ball_pos[1])
-                cv2.circle(frame, (bx, by), 8, (0, 230, 255), -1, cv2.LINE_AA)
-                cv2.circle(frame, (bx, by), 11, (255, 255, 255), 1, cv2.LINE_AA)
+                cx, cy = int(ball_pos[0]), int(ball_pos[1])
+                cv2.circle(frame, (cx, cy), 5, (0, 235, 255), -1, cv2.LINE_AA)
+                cv2.circle(frame, (cx, cy), 9, (255, 255, 255), 1, cv2.LINE_AA)
+
+                # Draw glowing bounding box if box available
+                if ball_telem.bbox is not None:
+                    bx1, by1, bx2, by2 = [int(v) for v in ball_telem.bbox]
+                    bw, bh = bx2 - bx1, by2 - by1
+                    bcolor = (0, 140, 255) if ball_telem.is_spike_speed else (0, 235, 255)
+                    # Corner brackets
+                    clen = max(int(min(bw, bh) * 0.35), 5)
+                    cv2.line(frame, (bx1, by1), (bx1 + clen, by1), bcolor, 2, cv2.LINE_AA)
+                    cv2.line(frame, (bx1, by1), (bx1, by1 + clen), bcolor, 2, cv2.LINE_AA)
+                    cv2.line(frame, (bx2, by1), (bx2 - clen, by1), bcolor, 2, cv2.LINE_AA)
+                    cv2.line(frame, (bx2, by1), (bx2, by1 + clen), bcolor, 2, cv2.LINE_AA)
+                    cv2.line(frame, (bx1, by2), (bx1 + clen, by2), bcolor, 2, cv2.LINE_AA)
+                    cv2.line(frame, (bx1, by2), (bx1, by2 - clen), bcolor, 2, cv2.LINE_AA)
+                    cv2.line(frame, (bx2, by2), (bx2 - clen, by2), bcolor, 2, cv2.LINE_AA)
+                    cv2.line(frame, (bx2, by2), (bx2, by2 - clen), bcolor, 2, cv2.LINE_AA)
+
+                    # Floating speed badge above ball
+                    sp_txt = f"{ball_telem.smoothed_speed_kmh:.0f} km/h"
+                    tag_y = max(by1 - 8, 20)
+                    cv2.rectangle(frame, (cx - 36, tag_y - 14), (cx + 36, tag_y + 2), (15, 23, 42), -1)
+                    cv2.rectangle(frame, (cx - 36, tag_y - 14), (cx + 36, tag_y + 2), bcolor, 1)
+                    cv2.putText(frame, sp_txt, (cx - 30, tag_y - 2), cv2.FONT_HERSHEY_DUPLEX, 0.38, (255, 255, 255), 1, cv2.LINE_AA)
 
             # E. Top Tactical Call Ribbon Banner
             banner_h = 56
@@ -324,6 +318,14 @@ def process_video_file(
             fill_w = int(bar_w * min(1.0, current_conf))
             cv2.rectangle(frame, (bar_x, bar_y), (bar_x + fill_w, bar_y + bar_h), current_color, -1)
 
+            # Middle-Right: Live Ball Speed & Peak Speed HUD
+            ball_spd_str = f"BALL: {ball_telem.smoothed_speed_kmh:.1f} KM/H"
+            if ball_telem.is_spike_speed:
+                ball_spd_str += " [SPIKE]"
+            spd_color = (0, 140, 255) if ball_telem.is_spike_speed else (0, 235, 255)
+            cv2.putText(frame, ball_spd_str, (560, 26), cv2.FONT_HERSHEY_SIMPLEX, 0.48, spd_color, 1, cv2.LINE_AA)
+            cv2.putText(frame, f"PEAK: {ball_tracker.peak_speed_kmh:.1f} KM/H", (560, 42), cv2.FONT_HERSHEY_SIMPLEX, 0.40, (148, 163, 184), 1, cv2.LINE_AA)
+
             # Right side: Timestamp & Model
             time_code = f"T: {frame_idx / fps:.2f}s | Frame {frame_idx+1}/{max_frames_to_process}"
             cv2.putText(frame, time_code, (out_w - 290, 24), cv2.FONT_HERSHEY_SIMPLEX, 0.48, (200, 220, 240), 1, cv2.LINE_AA)
@@ -336,12 +338,22 @@ def process_video_file(
             # Write frame to FFmpeg pipe
             pipe.stdin.write(frame.tobytes())
             frame_idx += 1
+            if progress_callback and (frame_idx % 15 == 0 or frame_idx == max_frames_to_process):
+                known_length = math.isfinite(max_frames_to_process)
+                progress_callback(dict(progress=min(94,int(frame_idx/max_frames_to_process*94)) if known_length else None,
+                    phase="Tracking players and classifying team episodes",processed_frames=frame_idx,
+                    expected_frames=max_frames_to_process if known_length else None))
 
     finally:
         cap.release()
         if pipe.stdin:
             pipe.stdin.close()
         pipe.wait()
+
+    if pipe.returncode != 0 or frame_idx == 0:
+        raise RuntimeError("Video rendering failed or the source contains no decodable frames")
+    from player_analysis import build_player_analysis
+    player_analysis = build_player_analysis(player_observations,window_predictions,fps,frame_idx,player_portraits)
 
     elapsed = round(time.time() - start_time, 2)
     print(f"[VideoService] Rendered {frame_idx} frames to {out_mp4_path} in {elapsed}s.")
@@ -366,11 +378,14 @@ def process_video_file(
         "dominant_color": HEX_TACTIC_COLORS.get(dominant_tactic, "#64748b"),
         "model_used": model_service.MODEL_REGISTRY.get(model_key, {}).get("name", model_key),
         "windows": window_predictions,
+        "player_analysis": player_analysis,
+        "inference_errors": inference_errors,
         "analysis_summary": {
             "players_tracked": f"{min(max_near_players, 6)} / 6",
             "tracking_coverage": f"{(frames_with_team_track / max(frame_idx, 1) * 100):.0f}%",
             "team_movement": "Formation tracked" if frames_with_team_track else "Limited visibility",
             "average_players": round(total_near_players / max(frame_idx, 1), 1),
-            "ball_coverage": f"{(frames_with_ball / max(frame_idx, 1) * 100):.0f}%"
+            "ball_coverage": f"{(frames_with_ball / max(frame_idx, 1) * 100):.0f}%",
+            "peak_ball_speed": f"{ball_tracker.peak_speed_kmh:.1f} km/h"
         }
     }

@@ -1,0 +1,9 @@
+{
+  "redistribution_reviewed": false,
+  "edition": "full",
+  "review_notes": "Developer must supply actual licenses, validation records and clean-PC test evidence. This example does not approve redistribution.",
+  "required_assets": ["players", "ball", "hgb", "ocr", "actions", "llm"],
+  "licenses": [],
+  "validation_records": [],
+  "clean_windows_disconnected_test": false
+}

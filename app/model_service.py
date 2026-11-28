@@ -183,6 +183,35 @@ MODEL_REGISTRY: Dict[str, Dict[str, Any]] = {
 
 # In-memory cache for loaded model instances
 _LOADED_MODELS: Dict[str, BaseTemporalClassifier] = {}
+_GRAPH_MODEL = None
+
+
+def classify_scene_graph(raw_sequence: np.ndarray) -> Dict[str, Any]:
+    """Classify raw (T,14) ball/player coordinates with the trained graph.
+
+    Kept separate from the temporal registry because its 18-D pooled inputs
+    discard the player edges needed here. Legacy zero sentinels are handled by
+    the same converter used for training.
+    """
+    import torch
+    from scene_graph import graph_inputs, load_graph_checkpoint
+
+    global _GRAPH_MODEL
+    if _GRAPH_MODEL is None:
+        path = os.path.join(ROOT_DIR, 'results', 'scene_graph', 'player_graph.pt')
+        _GRAPH_MODEL = load_graph_checkpoint(path)
+    model, classes = _GRAPH_MODEL
+    raw = np.asarray(raw_sequence, dtype=float)
+    if raw.ndim != 2 or raw.shape[1] != 14 or not len(raw):
+        raise ValueError('Scene graph requires raw (T,14) ball/player coordinates')
+    raw = raw[np.round(np.linspace(0, len(raw)-1, 29)).astype(int)]
+    players, ball = raw_frame_to_arrays(raw)
+    inputs = {k:v.unsqueeze(0) for k,v in graph_inputs(players, ball).items()}
+    with torch.no_grad():
+        probabilities = model(inputs)[0].softmax(-1)[0].numpy()
+    index = int(probabilities.argmax())
+    return dict(label=classes[index], confidence=float(probabilities[index]),
+                probabilities=dict(zip(classes, map(float, probabilities))))
 
 def get_model(model_key: str = "hist_gradient_boosting") -> BaseTemporalClassifier:
     """Retrieve or lazily instantiate a model by key."""

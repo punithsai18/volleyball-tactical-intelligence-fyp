@@ -1,0 +1,19 @@
+% Include-ready supplementary pilot; does not modify the original PDF.
+\subsection{Encoder diagnostics and exploratory pooling study}
+The eight groups are filename-derived source groups; venue and team independence have not been independently audited.
+A real-clip perturbation trace and per-fold confusion matrices were inspected. A single-frame slot displacement changed the legacy embedding, with sensitivity attenuating downstream; this does not establish a causal explanation for the accuracy gap.
+A separate seed-42 encoder pilot compared projected mean, attention and mean-plus-max pooling with train-fitted channel normalization and optional uncalibrated geometry ratios. No verified motion or identity features were introduced. Exchange was disabled throughout.
+\begin{center}\small\begin{tabular}{lrr}
+Variant & Accuracy (\%) & Macro-F1 (\%) \\
+\hline
+mean no geometry & 51.7 & 43.5 \\
+mean geometry & 57.1 & 48.2 \\
+attention geometry & 54.3 & 46.4 \\
+meanmax geometry & 52.9 & 45.9 \\
+mlp no geometry & 46.6 & 36.7 \\
+mlp geometry & 37.6 & 32.8 \\
+geometry only & 57.9 & 40.6 \\
+inner selected pooling & 54.0 & 46.3 \\
+\end{tabular}\end{center}
+For the no-geometry mean encoder, HGB on pre-stream-GRU spatial pools reached 65.8\% accuracy and 50.9\% macro-F1; HGB on the final embedding reached 58.5\% and 44.0\%. The graph head reached 51.7\% and 43.5\%. These probes used outer-training-only encoders. They show that useful signal remains in the spatial pools, while differences in representation dimension, learner capacity, objectives and optimization prevent attributing the gap to one module.
+These are single-seed exploratory results, not uncertainty estimates or a consistent communication benefit. Global geometry can bypass relational encoding. Fold-specific representation probes use encoders fitted only on outer training groups. The pilot introduces a common projected pooling layer and disables ball dropout in all variants, and should therefore be distinguished from the legacy prototype and the full proposed architecture.

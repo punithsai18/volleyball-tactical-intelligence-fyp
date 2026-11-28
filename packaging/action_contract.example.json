@@ -1,0 +1,9 @@
+{
+  "input_contract": "player_rgb_clip_v1",
+  "classes": ["set", "pass", "serve", "spike", "block", "dig", "unknown"],
+  "counting_protocol": "consecutive_clip_runs_v1",
+  "confidence_threshold": 0.7,
+  "validated": false,
+  "sha256": "REPLACE_WITH_VALIDATED_TORCHSCRIPT_CHECKPOINT_SHA256",
+  "validation_report": "action_validation_report.json"
+}

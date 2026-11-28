@@ -1,0 +1,16 @@
+# Developer/build dependencies; installed users receive these in the bundle.
+PySide6-Essentials>=6.8,<7
+pyinstaller>=6.22,<7
+ultralytics>=8.3
+torch>=2.5
+torchvision>=0.20
+opencv-python>=4.10
+imageio-ffmpeg>=0.5
+numpy>=1.26
+pandas>=2
+scipy>=1.12
+scikit-learn==1.5.1
+joblib>=1.3
+lap>=0.5.12
+# Full edition additionally needs a compatible llama-cpp-python CPU wheel and
+# the three optional model assets; no runtime downloader is included.

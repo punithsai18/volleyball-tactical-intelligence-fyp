@@ -1,1777 +1,1465 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VolleyTactix AI - Automated Volleyball Tactical Intelligence</title>
-  <meta name="description" content="Automated tactical coordination analysis from broadcast match video using computer vision, formation tracking, and 13 machine learning and deep learning sequence classifiers.">
-  <link rel="stylesheet" href="/static/style.css">
-  
-  <!-- Lenis Smooth Scroll by darkroomengineering -->
-  <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
-  <!-- Three.js (Requirement for Vanta.js) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
-  <!-- Vanta.js 3D Tactical Mesh Background by tengbao -->
-  <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.net.min.js"></script>
-  <!-- GreenSock GSAP + ScrollTrigger Animation Platform -->
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <title>VolleyTactix AI - Olympic Volleyball Tactical Intelligence & Spatial Radar</title>
+  <meta name="description"
+    content="Next-Generation Olympic Volleyball Tactical Intelligence. Whole-team 6-player spatial tracking, ball velocity & spin HUD, 9m court heatmaps, and 13 deep-learning sequence classifiers.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css?v=20261115_desktopsuite">
   <!-- Chart.js for Consensus Analytics -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    if (window.location.hash && (window.location.hash.startsWith('#class-') || window.location.hash.startsWith('#tab-'))) {
+      document.documentElement.classList.add('skip-portal');
+    }
+  </script>
 </head>
+
 <body>
 
-  <!-- Ambient Floating Orb Background -->
-  <canvas id="animOrbCanvas"></canvas>
+  <!-- Background Ambient Glow -->
+  <div class="ambient-glow ambient-glow-1"></div>
+  <div class="ambient-glow ambient-glow-2"></div>
+  <div class="ambient-mesh-grid"></div>
 
-  <!-- Particle Burst FX Canvas (over UI) -->
-  <canvas id="particleBurstCanvas"></canvas>
+  <!-- ========================================================================= -->
+  <!-- FULL-PAGE 3D VOLLEY CAMERA PORTAL (OPENING VIEW - SLIDE DOWN TO LIVE MATCH)-->
+  <!-- ========================================================================= -->
+  <section class="full-page-portal-stage" id="tab-glyph-portal-stage">
+    <div class="portal-sticky-viewport" id="glyphStickyViewport">
 
-  <!-- Cursor Trail Dot -->
-  <div id="cursorTrail"></div>
-
-  <!-- App Header -->
-
-  <header class="app-header">
-    <div class="brand-section" id="brandHomeLink" style="cursor: pointer;" title="Back to Hero Overview">
-      <div class="brand-logo">🏐</div>
-      <div class="brand-text">
-        <h1>VOLLEYTACTIX AI</h1>
-        <p>Video intelligence for the whole team</p>
-      </div>
-    </div>
-
-    <div class="header-actions">
-      <!-- High-Visibility Top Animated Download Button -->
-      <button id="headerDownloadBtn" class="header-download-btn" title="Download Tactical Suite & Product Showcase">
-        <span class="dl-btn-icon">📥</span>
-        <span class="dl-btn-text">Download Suite</span>
-        <span class="dl-badge-tag">ZIP</span>
-      </button>
-
-      <button class="nav-overview-btn" id="navHeroBtn" title="Back to Hero Overview">
-        <span>🌟</span> Overview
-      </button>
-
-      <button class="nav-overview-btn" id="navDocsHeaderBtn" title="Project Documentation & FYP Portal">
-        <span>📖</span> FYP Portal & Docs
-      </button>
-
-      <a href="https://github.com/punithsai18/volleyball-tactical-intelligence-fyp" target="_blank" rel="noopener noreferrer" class="nav-overview-btn" title="View GitHub Repository" style="text-decoration: none; color: inherit;">
-        <span>🐙</span> GitHub
-      </a>
-
-      <div class="status-badge" id="systemStatusBadge">
-        <span class="pulse-dot"></span>
-        <span id="systemStatusText">Pipeline Online</span>
+      <!-- Full-Bleed Stadium Background Layer -->
+      <div class="portal-bg-layer" id="portalBgLayer">
+        <img src="/static/volleyball_poland_usa.jpg" alt="Olympic Volleyball Final" class="portal-bg-media active"
+          id="portalBgImg" />
+        <video src="/static/outputs/coord_attack_demo.mp4" autoplay muted loop playsinline class="portal-bg-video"
+          id="portalBgVideo"></video>
+        <div class="portal-grid-overlay"></div>
+        <div class="portal-vignette-overlay"></div>
       </div>
 
-      <div class="model-selector-wrapper">
-        <label for="globalModelSelect">Active Model:</label>
-        <select id="globalModelSelect" class="model-select">
-          <option value="hist_gradient_boosting">#1 HistGradientBoosting (ML, 66.8%)</option>
-          <option value="inceptiontime">#2 InceptionTime (DL, 64.9%)</option>
-          <option value="extra_trees">#3 ExtraTrees (ML, 64.9%)</option>
-          <option value="gradient_boosting">#4 GradientBoosting (ML, 64.8%)</option>
-          <option value="rbf_svm">#5 RBF-SVM (ML, 64.2%)</option>
-          <option value="random_forest">#6 RandomForest (ML, 63.9%)</option>
-          <option value="mlp">#7 MLP Neural Net (ML, 61.1%)</option>
-          <option value="knn">#8 k-NN (ML, 60.0%)</option>
-          <option value="linear_svm">#9 Linear SVM (ML, 59.2%)</option>
-          <option value="logistic_regression">#10 LogisticRegression (ML, 58.5%)</option>
-          <option value="tcn">#11 TCN (DL, 49.0%)</option>
-          <option value="bilstm">#12 BiLSTM+Attention (DL, 48.9%)</option>
-          <option value="mamba">#13 Mamba SSM (DL, 47.1%)</option>
-        </select>
-      </div>
-
-      <button id="soundToggleBtn" class="theme-toggle-btn" title="Toggle Tactical Audio FX">
-        <span class="theme-icon" id="soundIcon">🔊</span>
-        <span class="theme-text" id="soundText">Audio: On</span>
-      </button>
-
-      <button id="themeToggleBtn" class="theme-toggle-btn" title="Toggle Light / Dark Mode">
-        <span class="theme-icon" id="themeIcon">☀️</span>
-        <span class="theme-text" id="themeText">Light</span>
-      </button>
-    </div>
-  </header>
-
-  <!-- Hero Landing Section with Vanta.js 3D Mesh & Dynamic Tactical Particle Animation -->
-  <section class="hero-landing" id="heroLanding">
-    <div id="vantaBackground" class="vanta-canvas-bg"></div>
-    <canvas id="heroConstellationCanvas" class="hero-constellation-bg"></canvas>
-
-    <div class="hero-content">
-      <div class="hero-pill-badge" id="heroPillBadge">
-        <span class="pulse-dot"></span>
-        <span>AUTOMATED SPORTS INTELLIGENCE • PARIS 2024 OLYMPIC BENCHMARK</span>
-      </div>
-
-      <h1 class="hero-title">
-        Turn match video into <span class="hero-title-gradient">actionable team insight</span>
-      </h1>
-
-      <p class="hero-subtitle">
-        Upload one volleyball video and get the full annotated match, class-wise rally clips,
-        and a clear player movement summary in one focused workspace.
-      </p>
-
-      <div class="hero-actions">
-        <button class="btn-hero-primary" id="heroLaunchBtn">
-          <span>🚀</span> Start with a video
-        </button>
-        <button class="btn-hero-download" id="heroDownloadBtn">
-          <span class="dl-icon-bounce">📥</span> Download Suite
-        </button>
-        <button class="btn-hero-secondary" id="heroDocsBtn">
-          <span>📖</span> Project & FYP Portal
-        </button>
-        <a href="https://github.com/punithsai18/volleyball-tactical-intelligence-fyp" target="_blank" rel="noopener noreferrer" class="btn-hero-secondary" style="text-decoration: none; color: inherit;">
-          <span>🐙</span> GitHub Repo
-        </a>
-      </div>
-
-      <!-- Live Animated Counter Stats Grid -->
-      <div class="hero-stats-grid">
-        <div class="hero-stat-card">
-          <div class="hero-stat-number" id="heroStatModels">13</div>
-          <div class="hero-stat-label">AI Classifiers (ML + DL)</div>
-        </div>
-        <div class="hero-stat-card">
-          <div class="hero-stat-number" id="heroStatClips">948</div>
-          <div class="hero-stat-label">Olympic Ground-Truth Clips</div>
-        </div>
-        <div class="hero-stat-card">
-          <div class="hero-stat-number" id="heroStatLatency">&lt; 18ms</div>
-          <div class="hero-stat-label">Real-Time Inference</div>
-        </div>
-        <div class="hero-stat-card">
-          <div class="hero-stat-number" id="heroStatAgreement">83.8%</div>
-          <div class="hero-stat-label">Ensemble Consensus</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Feature Showcase Section -->
-  <section class="features-section" id="featuresSection">
-    <div class="section-tag">Interactive Capabilities</div>
-    <h2 class="section-heading">One clear video-to-insight workflow</h2>
-
-    <div class="features-grid">
-      <!-- Card 1 -->
-      <div class="feature-card" data-jump="tab-radar">
-        <div class="feature-icon-wrapper" style="color: var(--accent-blue);">🎯</div>
-        <h3 class="feature-title">2D Tactical Radar & Spatial Mesh</h3>
-        <p class="feature-desc">Interactive spatial telemetry with Minimum Spanning Tree graph, convex hull territorial envelope, velocity vectors, and 29-frame playback.</p>
-        <div class="feature-link">Explore Court Radar →</div>
-      </div>
-
-      <!-- Card 2 -->
-      <div class="feature-card" data-jump="tab-video">
-        <div class="feature-icon-wrapper" style="color: var(--attack-color);">📹</div>
-        <h3 class="feature-title">AI Video Vision (YOLOv11-Pose + Ball)</h3>
-        <p class="feature-desc">Dual detector architecture running player skeleton tracking and specialized volleyball detection with automated H.264 broadcast annotation.</p>
-        <div class="feature-link">Analyze Match Video →</div>
-      </div>
-
-      <!-- Card 3 -->
-      <div class="feature-card" data-jump="tab-consensus">
-        <div class="feature-icon-wrapper" style="color: var(--defense-color);">⚔️</div>
-        <h3 class="feature-title">13-Model Ensemble Consensus</h3>
-        <p class="feature-desc">Simultaneous evaluation across 9 Machine Learning + 4 Deep Learning sequence models with head-to-head architectural duels.</p>
-        <div class="feature-link">Compare 13 Models →</div>
-      </div>
-
-      <!-- Card 4 -->
-      <div class="feature-card" data-jump="tab-sandbox">
-        <div class="feature-icon-wrapper" style="color: var(--spacing-color);">🧪</div>
-        <h3 class="feature-title">"What-If" Formation Sandbox</h3>
-        <p class="feature-desc">Tactical chalkboard with drag-and-drop nodes, official FIVB rotation simulation, and real-time inference feedback on hypothetical formations.</p>
-        <div class="feature-link">Open Sandbox →</div>
-      </div>
-
-      <!-- Card 5 -->
-      <div class="feature-card" data-jump="tab-match">
-        <div class="feature-icon-wrapper" style="color: var(--delayed-color);">🏐</div>
-        <h3 class="feature-title">Paris 2024 Olympic Stream Replay</h3>
-        <p class="feature-desc">Continuous 5-minute match stream from Japan vs Argentina with automated 309-window timeline scrubber and autoplay progression.</p>
-        <div class="feature-link">Watch Olympic Replay →</div>
-      </div>
-
-      <!-- Card 6 -->
-      <div class="feature-card" data-jump="tab-leaderboard">
-        <div class="feature-icon-wrapper" style="color: var(--accent-cyan);">📊</div>
-        <h3 class="feature-title">LOVO Cross-Match Benchmark</h3>
-        <p class="feature-desc">Rigorous Leave-One-Video-Out validation metrics, Macro-F1 scores, and class breakdown across all 13 deployed classifiers.</p>
-        <div class="feature-link">View Leaderboard →</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Interactive Tactical Workspace -->
-  <div class="workspace-section" id="workspaceSection">
-    <div class="workspace-header-anchor">
-      <span class="pulse-dot"></span>
-      <span>LIVE ANALYTICS WORKSPACE</span>
-    </div>
-
-  <!-- Navigation Tabs -->
-  <nav class="nav-tabs" role="tablist">
-    <button class="nav-tab active" data-tab="tab-video" id="navVideoBtn">
-      <span>📹</span> Upload Video & Analyze
-    </button>
-    <button class="nav-tab" data-tab="tab-docs" id="navDocsBtn">
-      <span>📖</span> Project & FYP Documentation Portal
-    </button>
-    <button class="nav-tab" data-tab="tab-radar" id="navRadarBtn">
-      <span>🎯</span> Tactical Radar
-    </button>
-    <button class="nav-tab" data-tab="tab-consensus" id="navConsensusBtn">
-      <span>⚔️</span> 13-Model Consensus
-    </button>
-    <button class="nav-tab" data-tab="tab-match" id="navMatchBtn">
-      <span>🏐</span> Paris 2024 Olympic Replay
-    </button>
-    <button class="nav-tab" data-tab="tab-sandbox" id="navSandboxBtn">
-      <span>🧪</span> Formation Sandbox
-    </button>
-    <button class="nav-tab" data-tab="tab-leaderboard" id="navLeaderboardBtn">
-      <span>📊</span> Model Zoo & LOVO Leaderboard
-    </button>
-    <button class="nav-tab" data-tab="tab-upload" id="navUploadBtn">
-      <span>📁</span> Upload Rally CSV
-    </button>
-  </nav>
-
-  <!-- Live Stats KPI Strip -->
-  <div class="kpi-ticker-ribbon">
-    <div class="kpi-ticker-item">
-      <span class="kpi-icon">🏐</span>
-      <div>
-        <div class="kpi-value">Paris 2024 Olympic Dataset</div>
-        <div class="kpi-label">309 Continuous Tracking Windows • 30 FPS</div>
-      </div>
-    </div>
-    <div class="kpi-ticker-item">
-      <span class="kpi-icon">🧠</span>
-      <div>
-        <div class="kpi-value">13 Ensemble Classifiers</div>
-        <div class="kpi-label">9 ML & 4 DL (HistGradient #1 66.8% LOVO)</div>
-      </div>
-    </div>
-    <div class="kpi-ticker-item">
-      <span class="kpi-icon">⚡</span>
-      <div>
-        <div class="kpi-value">&lt; 18ms Inference</div>
-        <div class="kpi-label">Real-Time Invariant 18-Dim Geometry</div>
-      </div>
-    </div>
-    <div class="kpi-ticker-item">
-      <span class="kpi-icon">🎯</span>
-      <div>
-        <div class="kpi-value">83.8% Consensus Rate</div>
-        <div class="kpi-label">Inter-Model Stability & Low-Entropy Gated</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Main Container -->
-  <main class="main-container">
-
-    <!-- TAB 1: TACTICAL RADAR (LIVE INFERENCE & COURT) -->
-    <section id="tab-radar" class="tab-pane">
-      <!-- Quick Sample Clips Selector -->
-      <div class="sample-bar" id="sampleBar">
-        <span class="sample-bar-label">Rally Clips:</span>
-        <div id="sampleChipsList" style="display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 2px;">
-          <!-- Populated dynamically via JS -->
-        </div>
-      </div>
-
-      <div class="dashboard-grid">
-        <!-- Left Column: 2D Volleyball Court Visualizer -->
-        <div class="glass-card">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title"><span>🏟️</span> Court Spatial Mesh & Formation</h2>
-              <div class="card-subtitle" id="currentClipSubtitle">USA vs Argentina • Rally Window (29 frames @ 30fps)</div>
-            </div>
-            <!-- Spatial Layer Controls -->
-            <div class="layer-toggle-strip" id="layerToggleStrip">
-              <button class="layer-toggle-btn active" data-layer="hull" id="toggleLayerHull" title="Toggle Convex Hull Area"><span>🔷</span> Hull</button>
-              <button class="layer-toggle-btn active" data-layer="mst" id="toggleLayerMst" title="Toggle Formation Graph"><span>🕸️</span> MST</button>
-              <button class="layer-toggle-btn active" data-layer="heatmap" id="toggleLayerHeatmap" title="Toggle Territorial Heatmap Density"><span>🔥</span> Heatmap</button>
-              <button class="layer-toggle-btn active" data-layer="vectors" id="toggleLayerVectors" title="Toggle Velocity Vectors"><span>🏹</span> Vectors</button>
-              <button class="layer-toggle-btn active" data-layer="zones" id="toggleLayerZones" title="Toggle FIVB Zones 1-6"><span>🎯</span> Zones</button>
-              <button class="layer-toggle-btn active" data-layer="trails" id="toggleLayerTrails" title="Toggle Motion Trails"><span>✨</span> Trails</button>
-              <button class="layer-toggle-btn active" data-layer="centroid" id="toggleLayerCentroid" title="Toggle Team Centroid"><span>⭐</span> Centroid</button>
-              <button class="layer-toggle-btn active" data-layer="roles" id="toggleLayerRoles" title="Toggle Player Roles"><span>🏷️</span> Roles</button>
-            </div>
+      <!-- Top Floating Header Bar -->
+      <header class="portal-top-bar">
+        <div class="portal-brand-box">
+          <div class="portal-brand-symbol">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <circle cx="12" cy="12" r="10" stroke="var(--neon-lime)" stroke-width="2.2" />
+              <path d="M12 2c0 5-3 8-7 9.5" stroke="var(--neon-lime)" stroke-width="1.8" stroke-linecap="round" />
+              <path d="M2 14c4 1 7.5.5 10-2" stroke="var(--neon-lime)" stroke-width="1.8" stroke-linecap="round" />
+              <path d="M12 12c2.5 1.5 4 4.5 4.5 8.5" stroke="var(--neon-lime)" stroke-width="1.8"
+                stroke-linecap="round" />
+            </svg>
           </div>
-
-          <!-- Canvas Element -->
-          <div class="court-container">
-            <canvas id="courtCanvas" width="760" height="440"></canvas>
-          </div>
-
-          <!-- Playback Controls -->
-          <div class="playback-controls">
-            <button class="control-btn" id="playBtn" title="Play / Pause">▶</button>
-            <button class="control-btn" id="prevBtn" title="Previous Frame">⏮</button>
-            <button class="control-btn" id="nextBtn" title="Next Frame">⏭</button>
-            <input type="range" class="timeline-slider" id="frameSlider" min="0" max="28" value="0">
-            <span class="frame-counter" id="frameCounter">Frame 1 / 29 (0.00s)</span>
-            <button class="control-btn" id="speedBtn" title="Toggle Playback Speed" style="width: auto; padding: 0 0.6rem; border-radius: var(--radius-sm); font-size: 0.75rem; font-weight: 700;">1.0x</button>
+          <div class="portal-brand-text">
+            <span class="portal-title">VolleyTactix AI</span>
+            <span class="portal-pill">FIVB OLYMPIC SPATIAL RADAR</span>
           </div>
         </div>
 
-        <!-- Right Column: Tactical Verdict & Metrics -->
-        <div class="glass-card">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title"><span>⚡</span> Real-time Tactical Verdict</h2>
-              <div class="card-subtitle" id="verdictSubtitle">Active Model: HistGradientBoosting</div>
-            </div>
-            <div style="display: flex; gap: 0.4rem; align-items: center;">
-              <button class="btn btn-secondary" id="exportReportBtn" style="padding: 0.35rem 0.75rem; font-size: 0.75rem;" title="Download JSON/Analytical Report">
-                <span>📥</span> Export JSON
-              </button>
-              <button class="btn btn-secondary" id="reRunInferenceBtn" style="padding: 0.35rem 0.75rem; font-size: 0.75rem;">
-                <span>🔄</span> Refresh
-              </button>
-            </div>
+        <!-- Interactive Letter Selectors -->
+        <div class="portal-letter-picker">
+          <span class="portal-picker-caption">CAMERA FOCUS:</span>
+          <div class="portal-letter-btn-row">
+            <button class="g-letter-btn" data-letter="V" data-index="0" title="Focus through letter V">V</button>
+            <button class="g-letter-btn active" data-letter="O" data-index="1" title="Focus through letter O">O</button>
+            <button class="g-letter-btn" data-letter="L" data-index="2" title="Focus through letter L">L</button>
+            <button class="g-letter-btn" data-letter="L" data-index="3" title="Focus through letter L">L</button>
+            <button class="g-letter-btn" data-letter="E" data-index="4" title="Focus through letter E">E</button>
+            <button class="g-letter-btn" data-letter="Y" data-index="5" title="Focus through letter Y">Y</button>
           </div>
-
-          <!-- Hero Verdict Box -->
-          <div class="verdict-hero" id="verdictHero" style="background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.4);">
-            <div class="verdict-header">
-              <div>
-                <div class="verdict-category" id="verdictCategory" style="color: var(--attack-color);">Offensive Structure</div>
-                <div class="verdict-badge" id="verdictLabel" style="color: var(--attack-color);">Coordinated Attack</div>
-              </div>
-              <div class="confidence-box">
-                <div class="conf-val" id="confidenceValue" style="color: var(--attack-color);">81.3%</div>
-                <div class="conf-label">Confidence</div>
-              </div>
-            </div>
-
-            <div class="conf-bar-container">
-              <div class="conf-bar-fill" id="confidenceBarFill" style="width: 81.3%; background: var(--attack-color);"></div>
-            </div>
-
-            <p class="verdict-desc" id="verdictDescription">
-              Fast approach by front-court attackers with base players held near the net. The attacking corridor is opened with synchronized acceleration.
-            </p>
-          </div>
-
-          <!-- Shannon Entropy & Anomaly Status -->
-          <div style="display: flex; gap: 0.75rem; margin-bottom: 1.25rem;">
-            <div class="telemetry-tile" style="flex: 1;">
-              <div class="tile-label">Shannon Entropy</div>
-              <div class="tile-val" id="entropyVal" style="font-size: 1rem;">0.64 bits</div>
-            </div>
-            <div class="telemetry-tile" style="flex: 1;" id="anomalyTile">
-              <div class="tile-label">Deployment Gate</div>
-              <div class="tile-val" id="anomalyVal" style="font-size: 1rem; color: var(--defense-color);">Nominal (Valid)</div>
-            </div>
-          </div>
-
-          <!-- Probability Distribution Bars -->
-          <div class="prob-section">
-            <div class="prob-title">Class Probabilities Distribution</div>
-            
-            <div class="prob-row">
-              <div class="prob-row-header">
-                <span style="color: var(--attack-color);">Coordinated Attack</span>
-                <span id="probValAttack">81.3%</span>
-              </div>
-              <div class="prob-track">
-                <div class="prob-fill" id="probFillAttack" style="width: 81.3%; background: var(--attack-color);"></div>
-              </div>
-            </div>
-
-            <div class="prob-row">
-              <div class="prob-row-header">
-                <span style="color: var(--defense-color);">Coordinated Defense</span>
-                <span id="probValDefense">4.9%</span>
-              </div>
-              <div class="prob-track">
-                <div class="prob-fill" id="probFillDefense" style="width: 4.9%; background: var(--defense-color);"></div>
-              </div>
-            </div>
-
-            <div class="prob-row">
-              <div class="prob-row-header">
-                <span style="color: var(--delayed-color);">Delayed Support</span>
-                <span id="probValDelayed">8.7%</span>
-              </div>
-              <div class="prob-track">
-                <div class="prob-fill" id="probFillDelayed" style="width: 8.7%; background: var(--delayed-color);"></div>
-              </div>
-            </div>
-
-            <div class="prob-row">
-              <div class="prob-row-header">
-                <span style="color: var(--spacing-color);">Spacing Breakdown</span>
-                <span id="probValSpacing">5.1%</span>
-              </div>
-              <div class="prob-track">
-                <div class="prob-fill" id="probFillSpacing" style="width: 5.1%; background: var(--spacing-color);"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Formation Geometry Telemetry -->
-          <div class="telemetry-grid">
-            <div class="telemetry-tile">
-              <div class="tile-label">Team Compactness</div>
-              <div class="tile-val" id="telemetryCompactness">142.8 m²</div>
-            </div>
-            <div class="telemetry-tile">
-              <div class="tile-label">Max Spread (Span)</div>
-              <div class="tile-val" id="telemetrySpread">8.42 m</div>
-            </div>
-            <div class="telemetry-tile">
-              <div class="tile-label">Nearest Pair Dist</div>
-              <div class="tile-val" id="telemetryMinDist">1.94 m</div>
-            </div>
-            <div class="telemetry-tile">
-              <div class="tile-label">Active On-Court</div>
-              <div class="tile-val" id="telemetryActivePlayers">6 / 6 Players</div>
-            </div>
-          </div>
-
-          <!-- AI Tactical Spatial Reasoning & Explainability Card -->
-          <div class="explainability-card" id="explainabilityCard">
-            <div class="explain-header">
-              <div class="explain-title">
-                <span>🧠</span> AI Tactical Spatial Reasoning
-              </div>
-              <span class="explain-badge" id="explainSpatialBadge">Net Envelope Active</span>
-            </div>
-            <div class="explain-body" id="explainabilityContent">
-              <p id="explainText">Players demonstrate tight clustering along the 3m attack zone with synchronized forward velocity. The primary setter-spiker vector exhibits minimal angular entropy.</p>
-              <div class="explain-tags" id="explainTags">
-                <span class="tag-pill">🎯 Net Distance: 2.1m</span>
-                <span class="tag-pill">⚡ Synchrony: 89%</span>
-                <span class="tag-pill">📐 Hull Ratio: 0.64</span>
-              </div>
-            </div>
-          </div>
-
         </div>
-      </div>
-    </section>
 
-    <!-- TAB 2: 13-MODEL CONSENSUS & BENCHMARKING -->
-    <section id="tab-consensus" class="tab-pane">
-      <div class="glass-card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title"><span>⚔️</span> Ensemble Consensus & Model Agreement</h2>
-            <div class="card-subtitle">Evaluating the current 1-second rally clip across all 9 Machine Learning + 4 Deep Learning models</div>
+        <!-- Top Right Actions -->
+        <div class="portal-top-actions">
+          <div class="theme-switcher-pill" title="Change UI Theme Color">
+            <span class="theme-icon">🎨</span>
+            <select class="theme-select" id="portalThemeSelector" aria-label="Choose UI Color Theme">
+              <option value="light" selected>☀️ Light Theme (Default)</option>
+              <option value="cyan">Cyber Cyan (Dark)</option>
+              <option value="gold">Olympic Gold</option>
+              <option value="coral">Sunset Blaze</option>
+              <option value="violet">Hyper Violet</option>
+              <option value="lime">Neon Volt</option>
+            </select>
           </div>
-          <button class="btn btn-primary" id="refreshConsensusBtn">
-            <span>⚡</span> Run All 13 Models
+          <button class="glass-action-btn" id="glyphReplayBtn" title="Replay Camera Zoom Animation">
+            <span>↺ Replay Zoom</span>
+          </button>
+          <button class="glass-action-btn" id="glyphSwitchFeedBtn" title="Switch Match Imagery / Video Feed">
+            <span id="glyphSwitchFeedLabel">Match: Poland vs USA ⇄</span>
+          </button>
+          <button class="glass-action-btn primary-glow" id="skipToLiveMatchBtn" title="Slide Down into Live Match HUD" onclick="slideDownToLiveMatch()">
+            <span>Slide to Live Match ↓</span>
           </button>
         </div>
+      </header>
 
-        <!-- Consensus Hero Banner -->
-        <div class="consensus-hero" id="consensusHero">
-          <div>
-            <div class="consensus-stat-title">13-Model Ensemble Decision</div>
-            <div class="consensus-stat-val" id="consensusLabel">Coordinated Attack</div>
-          </div>
-          <div style="text-align: center;">
-            <div class="consensus-stat-title">Consensus Rate</div>
-            <div class="consensus-stat-val" id="consensusPct" style="color: #ffffff;">92.3%</div>
-          </div>
-          <div style="text-align: right;">
-            <div class="consensus-stat-title">Agreement Score</div>
-            <div class="consensus-stat-val" id="consensusVotes" style="color: var(--defense-color);">12 of 13 Models</div>
-          </div>
+      <!-- Viewfinder Optical Reticle & HUD Metas -->
+      <div class="portal-viewfinder-hud">
+        <!-- Viewfinder Brackets -->
+        <div class="vf-bracket vf-top-left"></div>
+        <div class="vf-bracket vf-top-right"></div>
+        <div class="vf-bracket vf-bottom-left"></div>
+        <div class="vf-bracket vf-bottom-right"></div>
+
+        <!-- Top Telemetry Ribbon -->
+        <div class="vf-ribbon-top">
+          <div class="vf-pill"><span class="vf-dot"></span> LIVE OPTICAL RECEPTOR</div>
+          <div class="vf-pill">COURT: 9m × 18m FIVB REGULATION</div>
+          <div class="vf-pill">SPIKE VELOCITY: <strong class="neon-text">132 KM/H</strong></div>
+          <div class="vf-pill">TOPSPIN: <strong class="neon-text">2,850 RPM</strong></div>
         </div>
 
-        <!-- Consensus Vote Distribution Chart -->
-        <div style="background: var(--bg-tertiary); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1.5rem; height: 160px;">
-          <canvas id="consensusVoteChart"></canvas>
+        <!-- Central Reticle Crosshair -->
+        <div class="vf-crosshair" id="vfCrosshair">
+          <div class="crosshair-ch-h"></div>
+          <div class="crosshair-ch-v"></div>
+          <div class="crosshair-circle"></div>
         </div>
 
-        <!-- Dual Model Head-to-Head Duel Card -->
-        <div class="duel-card" style="margin-top: 1.5rem; background: var(--bg-tertiary); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 1.25rem;">
-          <div class="card-header" style="margin-bottom: 0.75rem; padding-bottom: 0.5rem;">
-            <h3 class="card-title" style="font-size: 1.05rem;"><span>⚔️</span> Model Duel: Side-by-Side Architectural Comparison</h3>
-            <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
-              <select id="duelModelA" class="model-select" style="background: var(--bg-secondary); padding: 0.3rem 0.6rem; border-radius: 6px; border: 1px solid var(--border-glass);">
-                <option value="hist_gradient_boosting">Model A: HistGradientBoosting (ML #1)</option>
-                <option value="extra_trees">Model A: ExtraTrees (ML #3)</option>
-                <option value="gradient_boosting">Model A: GradientBoosting (ML #4)</option>
-              </select>
-              <span style="font-weight: 800; color: var(--accent-blue);">VS</span>
-              <select id="duelModelB" class="model-select" style="background: var(--bg-secondary); padding: 0.3rem 0.6rem; border-radius: 6px; border: 1px solid var(--border-glass);">
-                <option value="inceptiontime">Model B: InceptionTime (DL #2)</option>
-                <option value="tcn">Model B: TCN (DL #11)</option>
-                <option value="mamba">Model B: Mamba SSM (DL #13)</option>
-              </select>
-              <button class="btn btn-primary" id="runDuelBtn" style="padding: 0.35rem 0.85rem; font-size: 0.78rem;">Compare Duel</button>
-            </div>
-          </div>
-          <div id="duelResultsContainer" class="dashboard-grid" style="grid-template-columns: 1fr 1fr; margin-top: 0.5rem;">
-            <!-- Populated dynamically via JS -->
-          </div>
-        </div>
-
-        <!-- All 13 Models Grid -->
-        <div class="models-grid" id="modelsGridContainer">
-          <!-- Populated dynamically via JS -->
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 3: OLYMPIC MATCH REPLAY (PARIS 2024 JAPAN VS ARGENTINA) -->
-    <section id="tab-match" class="tab-pane">
-      <div class="glass-card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title"><span>🏐</span> Paris 2024 Olympics: Japan vs Argentina (5-Min Match Stream)</h2>
-            <div class="card-subtitle">Full segment (03:00 to 08:00) with 300 1-second tactical sequence windows</div>
-          </div>
-        </div>
-
-        <!-- Replay Autoplay Controls Strip -->
-        <div class="match-stream-controls">
-          <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
-            <button class="btn btn-primary" id="matchReplayPlayBtn"><span>▶</span> Auto-Play Match Stream</button>
-            <button class="btn btn-secondary" id="matchReplayPrevBtn">⏮ Prev Sec</button>
-            <button class="btn btn-secondary" id="matchReplayNextBtn">⏭ Next Sec</button>
-            <button class="btn btn-secondary" id="matchReplaySpeedBtn">⚡ 1.0x Speed</button>
-          </div>
-          <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">
-            Active Window: <span id="matchActiveWinIndicator" style="color: var(--accent-blue); font-weight: 700;">Window #1 of 309</span>
-          </div>
-        </div>
-
-        <p style="font-size: 0.85rem; color: var(--text-secondary); margin: 0.85rem 0 0.5rem;">
-          Click anywhere along the timeline below to inspect that rally second across the models:
-        </p>
-
-        <!-- Interactive 5-Minute Timeline Strip -->
-        <div class="timeline-strip-container">
-          <div class="timeline-strip" id="matchTimelineStrip">
-            <!-- 300 segments populated via JS -->
-          </div>
-        </div>
-
-        <!-- Selected Match Window Inspector -->
-        <div class="dashboard-grid" style="margin-top: 1.5rem;">
-          <div class="glass-card" style="background: var(--bg-tertiary);">
-            <h3 class="card-title" style="font-size: 1rem; margin-bottom: 0.75rem;">Selected Window Telemetry</h3>
-            <div class="telemetry-grid">
-              <div class="telemetry-tile">
-                <div class="tile-label">Window Sequence</div>
-                <div class="tile-val" id="matchWinSeq">#1</div>
-              </div>
-              <div class="telemetry-tile">
-                <div class="tile-label">Match Time</div>
-                <div class="tile-val" id="matchWinTime">03:00.4 - 03:01.3</div>
-              </div>
-              <div class="telemetry-tile">
-                <div class="tile-label">Majority Verdict</div>
-                <div class="tile-val" id="matchWinMajority" style="color: var(--defense-color);">Coordinated Defense</div>
-              </div>
-              <div class="telemetry-tile">
-                <div class="tile-label">Ensemble Agreement</div>
-                <div class="tile-val" id="matchWinAgreement">12 / 13 Models</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="glass-card" style="background: var(--bg-tertiary);">
-            <h3 class="card-title" style="font-size: 1rem; margin-bottom: 0.75rem;">Dual Model Comparison</h3>
-            <div style="margin-bottom: 1rem;">
-              <div style="display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.25rem;">
-                <span>#1 HistGradientBoosting (ML)</span>
-                <span id="matchWinHgbLabel" style="color: var(--defense-color);">Coordinated Defense (72.5%)</span>
-              </div>
-              <div class="prob-track">
-                <div class="prob-fill" id="matchWinHgbBar" style="width: 72.5%; background: var(--defense-color);"></div>
-              </div>
-            </div>
-            <div>
-              <div style="display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.25rem;">
-                <span>#2 InceptionTime (DL)</span>
-                <span id="matchWinDlLabel" style="color: var(--defense-color);">Coordinated Defense (76.9%)</span>
-              </div>
-              <div class="prob-track">
-                <div class="prob-fill" id="matchWinDlBar" style="width: 76.9%; background: var(--defense-color);"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 4: INTERACTIVE FORMATION SANDBOX -->
-    <section id="tab-sandbox" class="tab-pane">
-      <div class="glass-card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title"><span>🧪</span> Interactive Formation Designer & "What-If" Sandbox</h2>
-            <div class="card-subtitle">Drag & drop players (P1-P6) and the volleyball on the court to observe real-time model predictions!</div>
-          </div>
-          <div class="preset-pill-group" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-            <button class="btn btn-secondary preset-btn" id="sandboxAttackPresetBtn"><span>⚡</span> Quick Attack</button>
-            <button class="btn btn-secondary preset-btn" id="sandboxDefensePresetBtn"><span>🛡️</span> Perimeter Defense</button>
-            <button class="btn btn-secondary preset-btn" id="sandboxDelayedPresetBtn"><span>🌸</span> Delayed Dig</button>
-            <button class="btn btn-secondary preset-btn" id="sandboxBreakdownPresetBtn"><span>⚠️</span> Spacing Error</button>
-            <button class="btn btn-primary preset-btn" id="sandboxRotateBtn" style="background: linear-gradient(135deg, #0284c7, #2563eb);"><span>🔄</span> FIVB Auto-Rotate</button>
-          </div>
-        </div>
-
-        <div class="dashboard-grid">
-          <div>
-            <div class="court-container">
-              <canvas id="sandboxCanvas" width="760" height="440"></canvas>
-            </div>
-            <div style="margin-top: 0.75rem; font-size: 0.8rem; color: var(--text-muted); text-align: center;">
-              💡 <strong>Interactive:</strong> Click and drag any player node (P1-P6) or the gold volleyball to reform the tactical pattern.
-            </div>
-          </div>
-
-          <div class="glass-card" style="background: var(--bg-tertiary);">
-            <div class="card-header">
-              <h3 class="card-title" style="font-size: 1.05rem;">Live Simulated Call</h3>
-            </div>
-            
-            <div class="verdict-hero" id="sandboxVerdictHero" style="background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.4);">
-              <div class="verdict-header">
-                <div>
-                  <div class="verdict-category" id="sandboxCategory">Tactical State</div>
-                  <div class="verdict-badge" id="sandboxLabel" style="color: var(--defense-color);">Coordinated Defense</div>
-                </div>
-                <div class="confidence-box">
-                  <div class="conf-val" id="sandboxConfVal" style="color: var(--defense-color);">78.4%</div>
-                  <div class="conf-label">Confidence</div>
-                </div>
-              </div>
-              <div class="conf-bar-container">
-                <div class="conf-bar-fill" id="sandboxConfBar" style="width: 78.4%; background: var(--defense-color);"></div>
-              </div>
-            </div>
-
-            <div class="telemetry-grid">
-              <div class="telemetry-tile">
-                <div class="tile-label">Simulated Area</div>
-                <div class="tile-val" id="sandboxArea">128.5 m²</div>
-              </div>
-              <div class="telemetry-tile">
-                <div class="tile-label">Simulated Spread</div>
-                <div class="tile-val" id="sandboxSpread">7.92 m</div>
-              </div>
-            </div>
-
-            <!-- Live Selected Node Telemetry Inspector -->
-            <div class="player-inspector-card" style="margin-top: 1rem; background: var(--bg-secondary); border: 1px solid var(--border-glass); border-radius: var(--radius-sm); padding: 0.85rem;">
-              <div style="font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted); margin-bottom: 0.4rem;">
-                🎯 Interactive Node Inspector
-              </div>
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; font-size: 0.8rem;">
-                <div><span style="color: var(--text-muted);">Active Node:</span> <strong id="inspNode" style="color: var(--accent-blue);">Player P6 (Spiker)</strong></div>
-                <div><span style="color: var(--text-muted);">FIVB Zone:</span> <strong id="inspZone">Zone 4 (Front-Left)</strong></div>
-                <div><span style="color: var(--text-muted);">Court Coord:</span> <strong id="inspCoord">[1250, 560]</strong></div>
-                <div><span style="color: var(--text-muted);">Net Distance:</span> <strong id="inspNetDist">1.82 m</strong></div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 5: MODEL ZOO & LOVO LEADERBOARD -->
-    <section id="tab-leaderboard" class="tab-pane">
-      <div class="glass-card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title"><span>📊</span> Leave-One-Video-Out (LOVO) Cross-Match Benchmark</h2>
-            <div class="card-subtitle">Evaluated strictly on held-out match video (948 hand-annotated rally clips across 11 broadcast matches)</div>
-          </div>
-        </div>
-
-        <div class="table-responsive">
-          <table class="custom-table" id="leaderboardTable">
-            <thead>
-              <tr>
-                <th>Rank</th>
-                <th>Model</th>
-                <th>Architecture Family</th>
-                <th>LOVO Test Accuracy</th>
-                <th>LOVO Macro-F1</th>
-                <th>Train Accuracy</th>
-                <th>Attack F1</th>
-                <th>Defense F1</th>
-                <th>Delayed Support F1</th>
-                <th>Spacing Breakdown F1</th>
-              </tr>
-            </thead>
-            <tbody id="leaderboardTbody">
-              <!-- Populated via JS -->
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 6: UPLOAD RALLY CSV -->
-    <section id="tab-upload" class="tab-pane">
-      <div class="glass-card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title"><span>📁</span> Upload Rally Coordinate CSV</h2>
-            <div class="card-subtitle">Upload custom tracked coordinates with columns (frame_id, ball_x, ball_y, p1_x, p1_y, ..., p6_x, p6_y)</div>
-          </div>
-        </div>
-
-        <div class="dropzone" id="csvDropzone">
-          <div class="dropzone-icon">📥</div>
-          <h3 style="font-size: 1.15rem; margin-bottom: 0.5rem;">Drag & drop your rally CSV here</h3>
-          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem;">or click to browse files from your computer</p>
-          <input type="file" id="csvFileInput" accept=".csv" style="display: none;">
-          <button class="btn btn-primary" onclick="document.getElementById('csvFileInput').click();">Select CSV File</button>
-        </div>
-
-        <div id="uploadResultContainer" style="display: none; margin-top: 1.5rem;">
-          <!-- Displays result after upload -->
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB: UPLOAD VIDEO & ANALYZE -->
-    <section id="tab-video" class="tab-pane active">
-      <div class="glass-card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title"><span>📹</span> Upload Match Video for Tactical Analysis</h2>
-            <div class="card-subtitle">Upload raw volleyball broadcast video (MP4/MOV/AVI) to run dual detection, formation tracking, and 13-model tactical inference</div>
-          </div>
-          <div style="display: flex; gap: 0.5rem; align-items: center;">
-            <button class="btn btn-primary" id="trySampleVideoBtn">
-              <span>▶</span> Try Sample Rally (coordAttack.mp4)
-            </button>
-          </div>
-        </div>
-
-        <div class="dashboard-grid">
-          <!-- Left: Video Dropzone & Settings -->
-          <div>
-            <div class="dropzone" id="videoDropzone">
-              <div class="dropzone-icon">🎥</div>
-              <h3 style="font-size: 1.15rem; margin-bottom: 0.5rem;">Drag & drop your Volleyball Video here</h3>
-              <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem;">Supported formats: MP4, MOV, AVI, WebM</p>
-              <input type="file" id="videoFileInput" accept="video/*" style="display: none;">
-              <button class="btn btn-primary" onclick="document.getElementById('videoFileInput').click();">Select Video File</button>
-            </div>
-
-            <div style="margin-top: 1.25rem; background: var(--bg-tertiary); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-glass);">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
-                <label style="font-size: 0.85rem; font-weight: 600;">Analysis Model:</label>
-                <select id="videoModelSelect" class="model-select" style="background: var(--bg-secondary); padding: 0.3rem 0.6rem; border-radius: 6px; border: 1px solid var(--border-glass);">
-                  <option value="hist_gradient_boosting">#1 HistGradientBoosting (Deployed ML, 66.8%)</option>
-                  <option value="inceptiontime">#2 InceptionTime (Top DL, 64.9%)</option>
-                  <option value="extra_trees">#3 ExtraTrees (ML, 64.9%)</option>
-                  <option value="gradient_boosting">#4 GradientBoosting (ML, 64.8%)</option>
-                  <option value="rbf_svm">#5 RBF-SVM (ML, 64.2%)</option>
-                  <option value="random_forest">#6 RandomForest (ML, 63.9%)</option>
-                  <option value="mamba">#13 Mamba SSM (DL, 47.1%)</option>
-                </select>
-              </div>
-
-              <div style="display: flex; justify-content: space-between; align-items: center;">
-                <label style="font-size: 0.85rem; font-weight: 600;">Max Duration to Analyze:</label>
-                <select id="videoDurationSelect" class="model-select" style="background: var(--bg-secondary); padding: 0.3rem 0.6rem; border-radius: 6px; border: 1px solid var(--border-glass);">
-                  <option value="5">5 Seconds (Fast)</option>
-                  <option value="10" selected>10 Seconds (Standard Rally)</option>
-                  <option value="15">15 Seconds (Full Sequence)</option>
-                </select>
-              </div>
-            </div>
-
-            <!-- Loading Spinner & Progress -->
-            <div id="videoProcessingProgress" style="display: none; margin-top: 1.25rem; background: rgba(6, 182, 212, 0.08); border: 1px solid rgba(6, 182, 212, 0.3); border-radius: var(--radius-md); padding: 1.25rem; text-align: center;">
-              <div style="font-size: 1.5rem; margin-bottom: 0.5rem; animation: spin 1.5s linear infinite;">⚙️</div>
-              <h4 style="font-family: 'Outfit'; font-size: 1.05rem; margin-bottom: 0.3rem;">Processing Video & Tracking Formations...</h4>
-              <p style="font-size: 0.82rem; color: var(--text-muted);" id="videoStatusMessage">Running dual detection (Players + Ball) and learned tactical classifier...</p>
-              <div style="height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; margin-top: 1rem; overflow: hidden;">
-                <div id="videoProgressBar" style="height: 100%; width: 100%; background: linear-gradient(90deg, var(--accent-cyan), var(--accent-blue));"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Right: Video Player & Output Results -->
-          <div>
-            <div id="videoOutputPlaceholder" style="background: #0b1322; border-radius: var(--radius-md); border: 1px dashed var(--border-glass); height: 420px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-muted);">
-              <div style="font-size: 3rem; margin-bottom: 0.75rem; opacity: 0.4;">🎬</div>
-              <p style="font-size: 0.95rem; font-weight: 500;">No video analyzed yet</p>
-              <p style="font-size: 0.8rem; opacity: 0.7;">Upload a video or click "Try Sample Rally" to view the annotated broadcast output</p>
-            </div>
-
-            <div id="videoOutputContainer" style="display: none;">
-              <!-- Embedded HTML5 Video Player -->
-              <div style="position: relative; background: #000; border-radius: var(--radius-md); overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.6); border: 1px solid rgba(6, 182, 212, 0.3);">
-                <video id="annotatedVideoPlayer" controls autoplay loop playsinline style="width: 100%; height: auto; display: block;"></video>
-              </div>
-
-              <div class="analysis-overview" id="analysisOverview">
-                <div class="analysis-overview-heading">
-                  <div>
-                    <span class="section-tag">MATCH OVERVIEW</span>
-                    <h3>What happened in this video</h3>
-                  </div>
-                  <span class="analysis-live-pill"><span class="pulse-dot"></span> Analysis ready</span>
-                </div>
-                <div class="analysis-metric-grid">
-                  <div class="analysis-metric"><span>Players tracked</span><strong id="playersTrackedVal">6 / 6</strong></div>
-                  <div class="analysis-metric"><span>Tracking coverage</span><strong id="trackingCoverageVal">—</strong></div>
-                  <div class="analysis-metric"><span>Team movement</span><strong id="teamMovementVal">—</strong></div>
-                  <div class="analysis-metric"><span>Classified rallies</span><strong id="classifiedRalliesVal">—</strong></div>
-                </div>
-                <div class="analysis-section-heading">
-                  <div><span class="section-tag">CLASS CLIPS</span><h4>Jump to a tactical moment</h4></div>
-                  <span class="analysis-helper">Select a class to seek the full video</span>
-                </div>
-                <div class="class-clip-grid" id="classClipGrid"></div>
-              </div>
-
-              <!-- Output Verdict Card -->
-              <div style="margin-top: 1rem; background: var(--bg-tertiary); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 1rem;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
-                  <div>
-                    <span style="font-size: 0.72rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700;">Dominant Rally Tactic</span>
-                    <div id="videoDominantTactic" style="font-family: 'Outfit'; font-size: 1.35rem; font-weight: 800; color: var(--attack-color);">Coordinated Attack</div>
-                  </div>
-                  <a id="videoDownloadBtn" href="#" download class="btn btn-primary" style="padding: 0.45rem 0.9rem; font-size: 0.8rem;">
-                    <span>📥</span> Download Annotated Video
-                  </a>
-                </div>
-
-                <div class="telemetry-grid">
-                  <div class="telemetry-tile">
-                    <div class="tile-label">Processed Duration</div>
-                    <div class="tile-val" id="videoDurationVal">1.43s (43 frames)</div>
-                  </div>
-                  <div class="telemetry-tile">
-                    <div class="tile-label">Model Used</div>
-                    <div class="tile-val" id="videoModelVal" style="font-size: 1rem;">HistGradientBoosting</div>
-                  </div>
-                </div>
-
-                <!-- Per-second Windows Table -->
-                <div style="margin-top: 1rem;">
-                  <h4 style="font-size: 0.82rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.5rem;">Rally Tactical Timeline</h4>
-                  <div style="max-height: 150px; overflow-y: auto;">
-                    <table class="custom-table" style="font-size: 0.8rem;">
-                      <thead>
-                        <tr>
-                          <th>Time (s)</th>
-                          <th>Tactic Call</th>
-                          <th>Confidence</th>
-                          <th>Status</th>
-                        </tr>
-                      </thead>
-                      <tbody id="videoWindowsTbody">
-                        <!-- Populated via JS -->
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- =========================================================================
-         TAB: PROJECT WEBSITE & FYP DOCUMENTATION PORTAL
-         ========================================================================= -->
-    <section id="tab-docs" class="tab-pane">
-      
-      <!-- Documentation Hero & Sticky Sub-Nav -->
-      <div class="glass-card doc-hero-card">
-        <div class="doc-hero-badge">
-          <span class="pulse-dot"></span>
-          <span>FINAL YEAR PROJECT • CAPSTONE RESEARCH & DOCUMENTATION PORTAL</span>
-        </div>
-        <h1 class="doc-hero-title">VolleyTactix AI: Automated Sports Intelligence</h1>
-        <p class="doc-hero-desc">
-          Automated tactical coordination analysis and collective intelligence from single-view broadcast match video using computer vision, homography court calibration, 18-dimensional spatial invariants, and a benchmarked ensemble of 13 Machine Learning and Deep Learning sequence classifiers.
-        </p>
-
-        <!-- Quick Jump Sub-Navigation Pills -->
-        <div class="doc-nav-pills">
-          <a href="#doc-objectives" class="doc-pill"><span>🎯</span> Objectives</a>
-          <a href="#doc-problem" class="doc-pill"><span>⚠️</span> Problem Statement</a>
-          <a href="#doc-methodology" class="doc-pill"><span>🔬</span> Methodology & Math</a>
-          <a href="#doc-architecture" class="doc-pill"><span>🏛️</span> System Architecture</a>
-          <a href="#doc-videos" class="doc-pill"><span>📹</span> Demonstration Videos</a>
-          <a href="#doc-progress" class="doc-pill"><span>📈</span> Project Progress</a>
-          <a href="#doc-team" class="doc-pill"><span>👥</span> Team Details</a>
-          <a href="#doc-github" class="doc-pill"><span>🐙</span> GitHub Repository</a>
-        </div>
-
-        <div class="doc-meta-strip">
-          <div class="doc-meta-item">
-            <span class="doc-meta-label">Total Dataset:</span>
-            <span class="doc-meta-val">948 Labelled Tactical Clips (11 Broadcast Matches)</span>
-          </div>
-          <div class="doc-meta-item">
-            <span class="doc-meta-label">Models Benchmarked:</span>
-            <span class="doc-meta-val">16 Classifiers (12 Classical ML + 4 Deep Sequence)</span>
-          </div>
-          <div class="doc-meta-item">
-            <span class="doc-meta-label">Deployed Champion:</span>
-            <span class="doc-meta-val">HistGradientBoosting (67.0% LOVO Acc • 0.51 Macro F1)</span>
-          </div>
-          <div class="doc-meta-item">
-            <span class="doc-meta-label">Action Vocabulary:</span>
-            <span class="doc-meta-val">8 Timestamped Actions (Serve, Spike, Block, Dig, etc.)</span>
-          </div>
+        <!-- Bottom Optical Readouts -->
+        <div class="vf-ribbon-bottom">
+          <div class="vf-spec">ZOOM RATIO: <span id="hudZoomValue" class="neon-text">1.00x</span></div>
+          <div class="vf-spec">TARGET LETTER: <span id="hudTargetValue">LETTER [O]</span></div>
+          <div class="vf-spec">CAMERA ROLL: <span id="hudAngleValue">0.0°</span></div>
+          <div class="vf-spec">STATUS: <span id="hudStatusValue" class="neon-text">ZOOMING IN…</span></div>
         </div>
       </div>
 
-      <!-- DATASET CLASS DISTRIBUTION STRIP -->
-      <div class="glass-card doc-section" style="margin-top: 1.5rem; padding: 1.5rem 2rem;">
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.25rem;">
-          <div>
-            <span class="doc-badge-pill">DATASET • 948 CLIPS</span>
-            <h3 style="margin: 0.35rem 0 0; font-size: 1.3rem;">Training & Evaluation Distribution by Tactic Class</h3>
-          </div>
-          <div style="font-size: 0.9rem; color: var(--text-secondary); background: rgba(255,255,255,0.06); padding: 0.4rem 0.8rem; border-radius: 8px;">
-            Leave-One-Video-Out (LOVO) Cross-Validation across 11 Matches
-          </div>
-        </div>
-
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
-          <div style="background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.25); border-radius: 12px; padding: 1rem 1.25rem;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-              <span style="font-weight: 600; color: #ef4444;">Coordinated Attack</span>
-              <span style="font-weight: 700; font-size: 1.15rem; color: #ef4444;">370 clips</span>
-            </div>
-            <div style="height: 6px; width: 100%; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; margin-bottom: 0.4rem;">
-              <div style="height: 100%; width: 39.0%; background: #ef4444; border-radius: 3px;"></div>
-            </div>
-            <div style="font-size: 0.8rem; color: var(--text-secondary);">39.0% of dataset • Net spike & quick set transitions</div>
-          </div>
-
-          <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 12px; padding: 1rem 1.25rem;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-              <span style="font-weight: 600; color: #10b981;">Coordinated Defense</span>
-              <span style="font-weight: 700; font-size: 1.15rem; color: #10b981;">355 clips</span>
-            </div>
-            <div style="height: 6px; width: 100%; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; margin-bottom: 0.4rem;">
-              <div style="height: 100%; width: 37.4%; background: #10b981; border-radius: 3px;"></div>
-            </div>
-            <div style="font-size: 0.8rem; color: var(--text-secondary);">37.4% of dataset • Double block & backcourt perimeter dig</div>
-          </div>
-
-          <div style="background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.25); border-radius: 12px; padding: 1rem 1.25rem;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-              <span style="font-weight: 600; color: #f59e0b;">Spacing Breakdown</span>
-              <span style="font-weight: 700; font-size: 1.15rem; color: #f59e0b;">115 clips</span>
-            </div>
-            <div style="height: 6px; width: 100%; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; margin-bottom: 0.4rem;">
-              <div style="height: 100%; width: 12.1%; background: #f59e0b; border-radius: 3px;"></div>
-            </div>
-            <div style="font-size: 0.8rem; color: var(--text-secondary);">12.1% (minority class) • Overlap or court boundary seam</div>
-          </div>
-
-          <div style="background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 12px; padding: 1rem 1.25rem;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-              <span style="font-weight: 600; color: #38bdf8;">Delayed Support</span>
-              <span style="font-weight: 700; font-size: 1.15rem; color: #38bdf8;">108 clips</span>
-            </div>
-            <div style="height: 6px; width: 100%; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; margin-bottom: 0.4rem;">
-              <div style="height: 100%; width: 11.4%; background: #38bdf8; border-radius: 3px;"></div>
-            </div>
-            <div style="font-size: 0.8rem; color: var(--text-secondary);">11.4% (minority class) • Recovery delay after block touch</div>
+      <!-- Massive Live Typography "VOLLEY" Stage -->
+      <div class="portal-type-stage" id="glyphTypeStage">
+        <div class="portal-word-wrapper" id="glyphWordWrapper">
+          <div class="portal-massive-word" id="glyphBigWord">
+            <span class="portal-char" data-char="V" data-idx="0">V</span>
+            <span class="portal-char active-focus" data-char="O" data-idx="1">O</span>
+            <span class="portal-char" data-char="L" data-idx="2">L</span>
+            <span class="portal-char" data-char="L" data-idx="3">L</span>
+            <span class="portal-char" data-char="E" data-idx="4">E</span>
+            <span class="portal-char" data-char="Y" data-idx="5">Y</span>
           </div>
         </div>
-      </div>
 
-      <!-- 1. PROJECT OBJECTIVES -->
-      <div class="glass-card doc-section" id="doc-objectives">
-        <div class="doc-section-header">
-          <span class="doc-badge-pill">01 • GOALS</span>
-          <h2 class="doc-title">Project Objectives</h2>
-          <p class="doc-subtitle">Core engineering and research benchmarks targeted by the VolleyTactix AI framework</p>
-        </div>
-
-        <div class="doc-grid-4">
-          <div class="doc-card">
-            <div class="doc-card-icon" style="background: rgba(37, 99, 235, 0.15); color: var(--accent-blue);">🎯</div>
-            <h3 class="doc-card-title">Autonomous Tactical Recognition</h3>
-            <p class="doc-card-text">
-              Eliminate manual video tagging by automatically classifying high-level collective team tactics across 948 labelled clips from 11 broadcast matches using 29-frame sliding windows without sensors.
-            </p>
-          </div>
-
-          <div class="doc-card">
-            <div class="doc-card-icon" style="background: rgba(16, 185, 129, 0.15); color: var(--defense-color);">🤖</div>
-            <h3 class="doc-card-title">Markerless Multi-Object Vision</h3>
-            <p class="doc-card-text">
-              Deploy YOLO11m-pose with BoT-SORT tracking to extract 17 keypoints per player alongside a fine-tuned detector (volleyball_best.pt) finding the ball at 1280 px with median court homography.
-            </p>
-          </div>
-
-          <div class="doc-card">
-            <div class="doc-card-icon" style="background: rgba(245, 158, 11, 0.15); color: var(--attack-color);">🧠</div>
-            <h3 class="doc-card-title">16-Model Benchmarking</h3>
-            <p class="doc-card-text">
-              Provide an honest empirical benchmark comparing 12 Machine Learning models and 4 Deep Learning sequence models (InceptionTime, TCN, BiLSTM, Mamba SSM) under leave-one-video-out cross-validation.
-            </p>
-          </div>
-
-          <div class="doc-card">
-            <div class="doc-card-icon" style="background: rgba(124, 58, 237, 0.15); color: var(--spacing-color);">⚡</div>
-            <h3 class="doc-card-title">Real-Time Invariant Geometry</h3>
-            <p class="doc-card-text">
-              Formulate identity-stable slots and scale-invariant descriptors (Minimum Spanning Tree, Convex Hull, centroid velocity, dispersion variance) achieving real-time inference latency under 18ms.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <!-- 2. PROBLEM STATEMENT -->
-      <div class="glass-card doc-section" id="doc-problem">
-        <div class="doc-section-header">
-          <span class="doc-badge-pill">02 • MOTIVATION</span>
-          <h2 class="doc-title">Problem Statement</h2>
-          <p class="doc-subtitle">Why traditional sports analysis workflows fail modern competitive requirements</p>
-        </div>
-
-        <div class="problem-statement-banner">
-          <p>
-            <strong>Core Challenge:</strong> In modern high-performance volleyball, ball velocities frequently exceed <strong>120 km/h</strong>, and player transitions occur in under <strong>400 milliseconds</strong>. Current tactical intelligence relies almost entirely on manual, post-game scouting software (e.g., DataVolley, VolleyStation), requiring trained statisticians to manually record key events over 4 to 6 hours per match. This creates a severe operational bottleneck, introduces human perceptual bias, and remains financially inaccessible to grassroots, collegiate, and academy programs.
+        <!-- Hero Eyebrow & Scroll Prompt -->
+        <div class="portal-hero-text" id="glyphHeroText">
+          <p class="portal-hero-eyebrow">A scroll-driven camera through live type into Olympic Volleyball Intelligence.
           </p>
-        </div>
-
-        <!-- Comparative Matrix: Traditional vs VolleyTactix -->
-        <div class="table-responsive" style="margin-top: 1.5rem;">
-          <table class="leaderboard-table">
-            <thead>
-              <tr>
-                <th>Dimension</th>
-                <th>Traditional Manual Tagging</th>
-                <th>Commercial Wearable Sensors</th>
-                <th>VolleyTactix AI Solution</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>Turnaround Latency</strong></td>
-                <td>4–6 Hours post-game</td>
-                <td>Near Real-time</td>
-                <td><strong>Instantaneous (&lt; 18ms per 29-frame window)</strong></td>
-              </tr>
-              <tr>
-                <td><strong>Hardware Cost</strong></td>
-                <td>$3,000–$8,000/yr software licenses</td>
-                <td>$50,000+ specialized LPS infrastructure</td>
-                <td><strong>$0 Additional Hardware (Standard Broadcast Video)</strong></td>
-              </tr>
-              <tr>
-                <td><strong>Official Match Eligibility</strong></td>
-                <td>Eligible (Camera recording)</td>
-                <td>Strictly Prohibited by FIVB in Official Matches</td>
-                <td><strong>100% Eligible (Passive Video Ingestion)</strong></td>
-              </tr>
-              <tr>
-                <td><strong>Occlusion Handling</strong></td>
-                <td>Prone to human fatigue & missed net touches</td>
-                <td>Susceptible to RF reflections</td>
-                <td><strong>Dual YOLO Pose Skeletal Homography Inversion</strong></td>
-              </tr>
-              <tr>
-                <td><strong>Spatial Metrics</strong></td>
-                <td>Subjective, grid-based zone tagging</td>
-                <td>Exact coordinates</td>
-                <td><strong>Continuous Minimum Spanning Tree & Convex Hull Spatial Geometry</strong></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- 3. METHODOLOGY & MATHEMATICAL PIPELINE -->
-      <div class="glass-card doc-section" id="doc-methodology">
-        <div class="doc-section-header">
-          <span class="doc-badge-pill">03 • TECHNICAL PIPELINE</span>
-          <h2 class="doc-title">Methodology & Mathematical Formulation</h2>
-          <p class="doc-subtitle">End-to-end multi-stage pipeline from broadcast pixels to consensus tactical decisions</p>
-        </div>
-
-        <div class="pipeline-steps-grid">
-          <!-- Step 1 -->
-          <div class="pipeline-step-card">
-            <div class="step-num">01</div>
-            <h3 class="step-title">Broadcast Stream Ingestion</h3>
-            <p class="step-text">
-              Extract raw match video streams at 30 FPS. Construct rolling temporal sequences of <strong>29 frames</strong> (~0.96 seconds), perfectly capturing the kinetic build-up from setter reception to net spike/block.
-            </p>
-            <div class="step-formula">
-              <code>V = \{ I_t \}_{t=1}^{29}, \quad I_t \in \mathbb{R}^{H \times W \times 3}</code>
+          <div class="portal-scroll-indicator" id="portalScrollIndicator" onclick="slideDownToLiveMatch()" style="cursor: pointer;" title="Click to view Live Match HUD">
+            <div class="scroll-mouse-icon">
+              <span class="scroll-mouse-wheel"></span>
             </div>
-          </div>
-
-          <!-- Step 2 -->
-          <div class="pipeline-step-card">
-            <div class="step-num">02</div>
-            <h3 class="step-title">Dual YOLO Vision Tracking</h3>
-            <p class="step-text">
-              Simultaneously deploy <strong>YOLOv11-Pose</strong> for 17 skeletal joint keypoints across all 6 court players alongside a fine-tuned specialized volleyball detection model with Kalman trajectory smoothing.
-            </p>
-            <div class="step-formula">
-              <code>\mathcal{K}_t = \{ (x_i, y_i, c_i) \}_{i=1}^{17 \times 6}, \quad \mathcal{B}_t = (x_b, y_b)</code>
-            </div>
-          </div>
-
-          <!-- Step 3 -->
-          <div class="pipeline-step-card">
-            <div class="step-num">03</div>
-            <h3 class="step-title">Planar Homography Normalization</h3>
-            <p class="step-text">
-              Calibrate 4 ground-truth FIVB court corners. Apply perspective inversion to transform distorted broadcast pixels $(u, v)$ into metric coordinates $(X, Y) \in [0, 9] \times [0, 18]$ meters.
-            </p>
-            <div class="step-formula">
-              <code>\begin{bmatrix} X \\ Y \\ 1 \end{bmatrix} \sim \mathbf{H} \begin{bmatrix} u \\ v \\ 1 \end{bmatrix}, \quad \mathbf{H} \in \mathbb{R}^{3 \times 3}</code>
-            </div>
-          </div>
-
-          <!-- Step 4 -->
-          <div class="pipeline-step-card">
-            <div class="step-num">04</div>
-            <h3 class="step-title">18-Dim Geometric Feature Engine</h3>
-            <p class="step-text">
-              Derive frame-level invariant spatial features: Minimum Spanning Tree (MST) edge length, Convex Hull territorial envelope area and perimeter, team centroid kinematics, dispersion variance, and ball proximity.
-            </p>
-            <div class="step-formula">
-              <code>\mathbf{f}_t = [\text{MST}, \mathcal{A}_{\text{hull}}, \mathcal{P}_{\text{hull}}, \bar{x}, \bar{y}, v_x, v_y, \sigma_d, \dots] \in \mathbb{R}^{18}</code>
-            </div>
-          </div>
-
-          <!-- Step 5 -->
-          <div class="pipeline-step-card">
-            <div class="step-num">05</div>
-            <h3 class="step-title">13-Model Zoo Classification</h3>
-            <p class="step-text">
-              Evaluate sequences across 9 Machine Learning (HistGradientBoosting, ExtraTrees, GradientBoosting, RBF-SVM, RandomForest, MLP, k-NN, Linear SVM, LogisticRegression) and 4 Deep Learning sequence models (InceptionTime, TCN, BiLSTM+Attention, Mamba SSM).
-            </p>
-            <div class="step-formula">
-              <code>P(y = c \mid \mathbf{F}_{1:29}) = \text{Softmax}(\mathbf{W} \cdot \Phi(\mathbf{F}_{1:29}))</code>
-            </div>
-          </div>
-
-          <!-- Step 6 -->
-          <div class="pipeline-step-card">
-            <div class="step-num">06</div>
-            <h3 class="step-title">Ensemble Consensus & Telemetry</h3>
-            <p class="step-text">
-              Perform weighted decision arbiter across ML and DL models. Output confidence margin, model agreement percentage, and stream real-time interactive 2D court telemetry with velocity vectors.
-            </p>
-            <div class="step-formula">
-              <code>\hat{y} = \arg\max_{c} \sum_{m=1}^{13} w_m \cdot P_m(y = c)</code>
-            </div>
+            <span class="scroll-prompt-text" id="portalPromptText">Slide down or scroll to view Live Match HUD ↓</span>
           </div>
         </div>
       </div>
 
-      <!-- 4. SYSTEM ARCHITECTURE DIAGRAM & API DOCUMENTATION -->
-      <div class="glass-card doc-section" id="doc-architecture">
-        <div class="doc-section-header">
-          <span class="doc-badge-pill">04 • ARCHITECTURE & API</span>
-          <h2 class="doc-title">System Architecture & API Specifications</h2>
-          <p class="doc-subtitle">Decoupled full-stack microservice architecture optimized for Vercel Frontend and Render Backend</p>
+      <!-- Bottom Floating Slider & Fast Launch Bar -->
+      <div class="portal-bottom-bar">
+        <div class="portal-slider-box">
+          <span class="slider-side-label">1.0x</span>
+          <input type="range" min="0" max="100" value="0" class="portal-zoom-slider" id="glyphZoomSlider"
+            aria-label="Camera Zoom Depth Scrub" />
+          <span class="slider-side-label">28.0x</span>
         </div>
 
-        <!-- Architectural ASCII Flow Diagram -->
-        <div class="architecture-flow-box">
-          <div class="arch-node arch-input">
-            <div class="arch-node-badge">INPUT</div>
-            <div class="arch-node-title">Broadcast Video (.mp4) / Rally CSV</div>
-            <div class="arch-node-sub">Paris 2024 Olympic Stream (30 FPS)</div>
-          </div>
-          <div class="arch-arrow">➔</div>
-
-          <div class="arch-node arch-cv">
-            <div class="arch-node-badge">CV LAYER</div>
-            <div class="arch-node-title">Dual YOLOv11 Vision Tracking</div>
-            <div class="arch-node-sub">17-Joint Skeletons + Ball Detection</div>
-          </div>
-          <div class="arch-arrow">➔</div>
-
-          <div class="arch-node arch-math">
-            <div class="arch-node-badge">GEOMETRIC ENGINE</div>
-            <div class="arch-node-title">Homography & 18-Dim Telemetry</div>
-            <div class="arch-node-sub">MST Graph + Convex Hull Envelope</div>
-          </div>
-          <div class="arch-arrow">➔</div>
-
-          <div class="arch-node arch-ai">
-            <div class="arch-node-badge">INFERENCE ENGINE</div>
-            <div class="arch-node-title">13 Classifiers & Ensemble Arbiter</div>
-            <div class="arch-node-sub">9 ML Models + 4 DL Sequences</div>
-          </div>
-          <div class="arch-arrow">➔</div>
-
-          <div class="arch-node arch-client">
-            <div class="arch-node-badge">CLIENT PORTAL</div>
-            <div class="arch-node-title">Interactive Tactical Web Dashboard</div>
-            <div class="arch-node-sub">FastAPI • Vanta 3D • Lenis • Chart.js</div>
-          </div>
-        </div>
-
-        <!-- API Reference Table -->
-        <h3 style="font-size: 1.15rem; margin: 2rem 0 1rem; color: var(--text-primary);">Core REST API Specification</h3>
-        <div class="table-responsive">
-          <table class="leaderboard-table">
-            <thead>
-              <tr>
-                <th>Method</th>
-                <th>Endpoint</th>
-                <th>Request Payload</th>
-                <th>Response Description</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><span class="badge" style="background: rgba(16, 185, 129, 0.2); color: #10b981;">GET</span></td>
-                <td><code>/api/health</code></td>
-                <td>None</td>
-                <td>System online status, model count, server uptime and environment</td>
-              </tr>
-              <tr>
-                <td><span class="badge" style="background: rgba(16, 185, 129, 0.2); color: #10b981;">GET</span></td>
-                <td><code>/api/models</code></td>
-                <td>None</td>
-                <td>Full registry of all 13 ML & DL models with LOVO benchmark rankings</td>
-              </tr>
-              <tr>
-                <td><span class="badge" style="background: rgba(16, 185, 129, 0.2); color: #10b981;">GET</span></td>
-                <td><code>/api/samples</code></td>
-                <td>None</td>
-                <td>List of available Olympic ground-truth rally clips with tactical labels</td>
-              </tr>
-              <tr>
-                <td><span class="badge" style="background: rgba(37, 99, 235, 0.2); color: #3b82f6;">POST</span></td>
-                <td><code>/api/upload-video</code></td>
-                <td>Multipart Form Data (File, model_key, max_duration_sec)</td>
-                <td>Runs YOLO detection, annotates video with bounding boxes, produces tactical windows</td>
-              </tr>
-              <tr>
-                <td><span class="badge" style="background: rgba(37, 99, 235, 0.2); color: #3b82f6;">POST</span></td>
-                <td><code>/api/predict-custom-formation</code></td>
-                <td>JSON: <code>{ model_key, ball: [x,y], players: [[x,y] * 6] }</code></td>
-                <td>Real-time tactical probability prediction across all 6 FIVB tactical classes</td>
-              </tr>
-              <tr>
-                <td><span class="badge" style="background: rgba(16, 185, 129, 0.2); color: #10b981;">GET</span></td>
-                <td><code>/api/match-timeline</code></td>
-                <td>None</td>
-                <td>309 continuous temporal sequence windows from Japan vs Argentina Olympic match</td>
-              </tr>
-              <tr>
-                <td><span class="badge" style="background: rgba(16, 185, 129, 0.2); color: #10b981;">GET</span></td>
-                <td><code>/api/download-suite</code></td>
-                <td>None</td>
-                <td>Compressed ZIP suite containing full offline web client, sample clips, and documentation</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- 5. DEMONSTRATION VIDEOS & INTERACTIVE SAMPLES -->
-      <div class="glass-card doc-section" id="doc-videos">
-        <div class="doc-section-header">
-          <span class="doc-badge-pill">05 • DEMONSTRATION</span>
-          <h2 class="doc-title">Demonstration Videos & Interactive Clips</h2>
-          <p class="doc-subtitle">Verified video demonstrations and tactical pipeline outputs from the project repository</p>
-        </div>
-
-        <div class="doc-grid-3">
-          <!-- Demo 1 -->
-          <div class="doc-card demo-video-card">
-            <div class="demo-card-header">
-              <span class="badge" style="background: rgba(37, 99, 235, 0.2); color: var(--accent-blue);">UI WALKTHROUGH</span>
-              <h4>End-to-End Analysis Workflow</h4>
-            </div>
-            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
-              Full screen recording of the web interface in use: upload a 25-second match clip, follow live GPU analysis stages, then inspect the multi-quality annotated MP4, tactical reports, and court calibration.
-            </p>
-            <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 1rem;">
-              <strong>Source:</strong> <code>ui_walkthrough.mp4</code> • RTX 3050 Laptop GPU
-            </div>
-            <button class="btn btn-primary" style="width: 100%;" onclick="document.getElementById('navVideoBtn').click(); setTimeout(() => document.getElementById('trySampleVideoBtn').click(), 200);">
-              <span>▶</span> Open Video Analyzer
-            </button>
-          </div>
-
-          <!-- Demo 2 -->
-          <div class="doc-card demo-video-card">
-            <div class="demo-card-header">
-              <span class="badge" style="background: rgba(16, 185, 129, 0.2); color: var(--defense-color);">SYSTEM OUTPUT</span>
-              <h4>Team Tactics + Opponent Actions</h4>
-            </div>
-            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
-              Produced by the pipeline from a 25-second upload: near-team tactics (convex hull, relation graph, class probabilities) and isolated opponent serves, spikes, and blocks with timestamps.
-            </p>
-            <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 1rem;">
-              <strong>Source:</strong> <code>annotated_ultra.mp4</code> (720p / 480p / 360p)
-            </div>
-            <button class="btn btn-secondary" style="width: 100%;" onclick="document.getElementById('navRadarBtn').click();">
-              <span>🎯</span> Open Tactical Radar
-            </button>
-          </div>
-
-          <!-- Demo 3 -->
-          <div class="doc-card demo-video-card">
-            <div class="demo-card-header">
-              <span class="badge" style="background: rgba(245, 158, 11, 0.2); color: var(--attack-color);">BI-CAUSAL VIEW</span>
-              <h4>Relations & Interactions (R + I)</h4>
-            </div>
-            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
-              Team relation graphs (R), player-ball interaction (I), 6-slot metric court formations, and timestamped actions accompanied by the t1–t2–t3 causal tactical panel.
-            </p>
-            <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 1rem;">
-              <strong>Source:</strong> <code>videoplayback(1)_15min_bicausal_annotated.mp4</code>
-            </div>
-            <button class="btn btn-secondary" style="width: 100%;" onclick="document.getElementById('navMatchBtn').click();">
-              <span>🏐</span> Open Match Replay
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 6. PROJECT PROGRESS & ROADMAP -->
-      <div class="glass-card doc-section" id="doc-progress">
-        <div class="doc-section-header">
-          <span class="doc-badge-pill">06 • MILESTONES</span>
-          <h2 class="doc-title">Project Progress & Engineering Roadmap</h2>
-          <p class="doc-subtitle">Chronological research & engineering lifecycle of the Volleyball Tactical Intelligence FYP</p>
-        </div>
-
-        <div class="timeline-container">
-          <!-- Item 1 -->
-          <div class="timeline-item">
-            <div class="timeline-marker done">✓</div>
-            <div class="timeline-content">
-              <div class="timeline-date">Phase 1 • Data Collection</div>
-              <h4 class="timeline-title">Problem Definition & Broadcast Footage Collection</h4>
-              <p class="timeline-desc">
-                11 broadcast match videos collected across Olympic and international tournaments. Tactical classes and rigorous frame-by-frame labelling protocol formally defined.
-              </p>
-              <span class="timeline-badge done-badge">Completed</span>
-            </div>
-          </div>
-
-          <!-- Item 2 -->
-          <div class="timeline-item">
-            <div class="timeline-marker done">✓</div>
-            <div class="timeline-content">
-              <div class="timeline-date">Phase 2 • Detection & Tracking</div>
-              <h4 class="timeline-title">Dual Detector Baseline & Court Homography</h4>
-              <p class="timeline-desc">
-                Dual detector architecture (stock YOLO for players, volleyball fine-tune for ball), court mask suppression, BoT-SORT / ByteTrack tracking, and jersey-color team clustering.
-              </p>
-              <span class="timeline-badge done-badge">Completed</span>
-            </div>
-          </div>
-
-          <!-- Item 3 -->
-          <div class="timeline-item">
-            <div class="timeline-marker done">✓</div>
-            <div class="timeline-content">
-              <div class="timeline-date">Sep 6, 2026 • Pipeline Hardening</div>
-              <h4 class="timeline-title">Audit, Pipeline Fixes & Feature Redesign</h4>
-              <p class="timeline-desc">
-                Full pipeline audit: identity-stable slots, NaN-safe spatial features, scale-invariant <code>perm_invariant_v2</code> descriptor, comprehensive 191-test validation suite, and automated <code>reproduce.py</code> runner.
-              </p>
-              <span class="timeline-badge done-badge">Completed</span>
-            </div>
-          </div>
-
-          <!-- Item 4 -->
-          <div class="timeline-item">
-            <div class="timeline-marker done">✓</div>
-            <div class="timeline-content">
-              <div class="timeline-date">Sep 29, 2026 • Benchmarking</div>
-              <h4 class="timeline-title">13-Model Benchmark & Leave-One-Video-Out (LOVO)</h4>
-              <p class="timeline-desc">
-                9 classical ML + 4 deep temporal models (InceptionTime, TCN, BiLSTM, Mamba SSM) trained and compared under LOVO validation; evaluated multiclass tactical coordination and binary attack/defense variants.
-              </p>
-              <span class="timeline-badge done-badge">Completed</span>
-            </div>
-          </div>
-
-          <!-- Item 5 -->
-          <div class="timeline-item">
-            <div class="timeline-marker done">✓</div>
-            <div class="timeline-content">
-              <div class="timeline-date">Oct 3, 2026 • Calibration & Action Extraction</div>
-              <h4 class="timeline-title">Court Calibration, Bi-Causal View & 8 Actions</h4>
-              <p class="timeline-desc">
-                Automatic court-line detection on base frames, ball re-detection, rule-based action labelling (Serve, Spike, Block, Dig, Set, etc.), and Bi-Causal relation + interaction annotated video generation.
-              </p>
-              <span class="timeline-badge done-badge">Completed</span>
-            </div>
-          </div>
-
-          <!-- Item 6 -->
-          <div class="timeline-item">
-            <div class="timeline-marker done">✓</div>
-            <div class="timeline-content">
-              <div class="timeline-date">Oct 21, 2026 • v6 Retrain on 948 Clips</div>
-              <h4 class="timeline-title">Full Re-Extraction & HistGradientBoosting Deployment</h4>
-              <p class="timeline-desc">
-                Full re-extraction and retraining on <strong>948 hand-labelled clips</strong> (370 Attack, 355 Defense, 115 Spacing Breakdown, 108 Delayed Support); HistGradientBoosting deployed as winner with <strong>67.0% LOVO accuracy</strong> and <strong>0.51 macro F1</strong>.
-              </p>
-              <span class="timeline-badge done-badge">Completed</span>
-            </div>
-          </div>
-
-          <!-- Item 7 -->
-          <div class="timeline-item">
-            <div class="timeline-marker done">✓</div>
-            <div class="timeline-content">
-              <div class="timeline-date">Oct 24, 2026 • Cloud Platform</div>
-              <h4 class="timeline-title">Web Application & Documentation Portal</h4>
-              <p class="timeline-desc">
-                Full-stack web application: 500 MB video upload, background processing pipeline, multi-quality annotated MP4 export, timestamped tactical and opponent reports (TXT, CSV, JSON), desktop app, and cloud deployment.
-              </p>
-              <span class="timeline-badge done-badge">Completed</span>
-            </div>
-          </div>
-
-          <!-- Item 8 -->
-          <div class="timeline-item">
-            <div class="timeline-marker future">🚀</div>
-            <div class="timeline-content">
-              <div class="timeline-date">Active • Ongoing Research</div>
-              <h4 class="timeline-title">More Matches & Minority Class Expansion</h4>
-              <p class="timeline-desc">
-                Expanding Delayed Support and Spacing Breakdown (minority classes) and incorporating multi-angle stadium court calibration to further improve domain generalisation.
-              </p>
-              <span class="timeline-badge future-badge">In Progress</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 7. TEAM DETAILS (GROUP 56) -->
-      <div class="glass-card doc-section" id="doc-team">
-        <div class="doc-section-header">
-          <span class="doc-badge-pill">07 • CONTRIBUTORS</span>
-          <h2 class="doc-title">Project Team Details — Group 56</h2>
-          <p class="doc-subtitle">Department of Computer Science and Engineering • Final Year Capstone Project</p>
-        </div>
-
-        <!-- Academic Supervision Banner -->
-        <div style="background: linear-gradient(135deg, rgba(37, 99, 235, 0.12), rgba(30, 58, 138, 0.2)); border: 1px solid rgba(59, 130, 246, 0.35); border-radius: 14px; padding: 1.25rem 1.75rem; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
-          <div style="display: flex; align-items: center; gap: 1rem;">
-            <div style="width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, var(--accent-blue), #1e3a8a); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; font-weight: 700; box-shadow: 0 4px 12px rgba(37,99,235,0.3);">
-              DS
-            </div>
-            <div>
-              <div style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent-blue); font-weight: 600;">Faculty Project Guide</div>
-              <h3 style="margin: 0.2rem 0; font-size: 1.25rem; color: var(--text-primary);">Dr. Divya Singh</h3>
-              <div style="font-size: 0.85rem; color: var(--text-secondary);">Assistant Professor, Department of Computer Science and Engineering</div>
-            </div>
-          </div>
-          <div style="background: rgba(255, 255, 255, 0.08); padding: 0.5rem 1rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600; color: var(--text-primary); border: 1px solid rgba(255,255,255,0.1);">
-            🎓 Academic Mentor
-          </div>
-        </div>
-
-        <!-- Group 56 Students Grid -->
-        <div style="margin-bottom: 0.75rem; font-size: 0.95rem; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em;">
-          Student Researchers (Group 56)
-        </div>
-
-        <div class="doc-grid-4" style="grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));">
-          <!-- Member 1 -->
-          <div class="team-card">
-            <div class="team-avatar" style="background: rgba(37, 99, 235, 0.15); color: var(--accent-blue);">👨‍💻</div>
-            <h3 class="team-name" style="font-size: 1.05rem;">Keshavramprakash D</h3>
-            <div class="team-role" style="color: var(--accent-blue); font-weight: 600; font-family: monospace;">CB.SC.U4CSE23425</div>
-            <p class="team-bio" style="font-size: 0.82rem;">
-              Computer Vision tracking, YOLO11m-pose keypoint pipelines, and BoT-SORT identity slot allocation.
-            </p>
-            <div class="team-skills">
-              <span>YOLO11 Pose</span>
-              <span>BoT-SORT</span>
-              <span>Vision</span>
-            </div>
-          </div>
-
-          <!-- Member 2 -->
-          <div class="team-card">
-            <div class="team-avatar" style="background: rgba(16, 185, 129, 0.15); color: var(--defense-color);">👨‍💻</div>
-            <h3 class="team-name" style="font-size: 1.05rem;">K. Surya Sekhar</h3>
-            <div class="team-role" style="color: var(--defense-color); font-weight: 600; font-family: monospace;">CB.SC.U4CSE23420</div>
-            <p class="team-bio" style="font-size: 0.82rem;">
-              Homography court calibration, metric spatial projection, and 18-dim invariant geometric feature extraction.
-            </p>
-            <div class="team-skills">
-              <span>Homography</span>
-              <span>Geometry</span>
-              <span>MST / Hull</span>
-            </div>
-          </div>
-
-          <!-- Member 3 -->
-          <div class="team-card">
-            <div class="team-avatar" style="background: rgba(245, 158, 11, 0.15); color: var(--attack-color);">👨‍💻</div>
-            <h3 class="team-name" style="font-size: 1.05rem;">G. Bharath Chandra</h3>
-            <div class="team-role" style="color: var(--attack-color); font-weight: 600; font-family: monospace;">CB.SC.U4CSE23415</div>
-            <p class="team-bio" style="font-size: 0.82rem;">
-              Ball trajectory smoothing, touch event detection, and 8-class rule-based volleyball action labelling.
-            </p>
-            <div class="team-skills">
-              <span>Ball Detection</span>
-              <span>Touch Events</span>
-              <span>Action Order</span>
-            </div>
-          </div>
-
-          <!-- Member 4 -->
-          <div class="team-card">
-            <div class="team-avatar" style="background: rgba(124, 58, 237, 0.15); color: var(--spacing-color);">👨‍💻</div>
-            <h3 class="team-name" style="font-size: 1.05rem;">V. Punith Sai</h3>
-            <div class="team-role" style="color: var(--spacing-color); font-weight: 600; font-family: monospace;">CB.SC.U4CSE23768</div>
-            <p class="team-bio" style="font-size: 0.82rem;">
-              16-model evaluation, Leave-One-Video-Out cross-validation benchmarking, and HistGradientBoosting deployment.
-            </p>
-            <div class="team-skills">
-              <span>LOVO Benchmark</span>
-              <span>HistGradientBoosting</span>
-              <span>Deep Learning</span>
-            </div>
-          </div>
-
-          <!-- Member 5 -->
-          <div class="team-card">
-            <div class="team-avatar" style="background: rgba(6, 182, 212, 0.15); color: #06b6d4;">👨‍💻</div>
-            <h3 class="team-name" style="font-size: 1.05rem;">U. Yeshwanth Kumar Reddy</h3>
-            <div class="team-role" style="color: #06b6d4; font-weight: 600; font-family: monospace;">CB.SC.U4CS23453</div>
-            <p class="team-bio" style="font-size: 0.82rem;">
-              Full-stack platform, interactive 3D UI, multi-quality video annotation renderer, and cloud deployment.
-            </p>
-            <div class="team-skills">
-              <span>FastAPI</span>
-              <span>Interactive UI</span>
-              <span>Docker & Cloud</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 8. GITHUB REPOSITORY LINK & QUICK START -->
-      <div class="glass-card doc-section" id="doc-github">
-        <div class="doc-section-header">
-          <span class="doc-badge-pill">08 • OPEN SOURCE</span>
-          <h2 class="doc-title">GitHub Repository & Quick Start</h2>
-          <p class="doc-subtitle">Full source code, trained model checkpoints, and reproduction guides are available on GitHub</p>
-        </div>
-
-        <div class="github-showcase-box">
-          <div class="github-header">
-            <div style="display: flex; align-items: center; gap: 0.75rem;">
-              <span style="font-size: 2rem;">🐙</span>
-              <div>
-                <h3 style="font-size: 1.25rem; font-weight: 700;">punithsai18 / volleyball-tactical-intelligence-fyp</h3>
-                <p style="font-size: 0.85rem; color: var(--text-muted);">Official GitHub Repository • MIT Licensed • Python 3.11</p>
-              </div>
-            </div>
-            <a href="https://github.com/punithsai18/volleyball-tactical-intelligence-fyp" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
-              <span>★</span> Star on GitHub →
-            </a>
-          </div>
-
-          <!-- Code Snippet -->
-          <div class="git-clone-card">
-            <div class="git-clone-header">
-              <span>Clone and run locally in under 60 seconds:</span>
-              <button class="copy-btn" onclick="navigator.clipboard.writeText('git clone https://github.com/punithsai18/volleyball-tactical-intelligence-fyp.git\ncd volleyball-tactical-intelligence-fyp\npip install -r requirements.txt\nuvicorn app.main:app --reload'); alert('Copied git clone commands to clipboard!');">
-                📋 Copy Commands
-              </button>
-            </div>
-            <pre class="git-code-block"><code>git clone https://github.com/punithsai18/volleyball-tactical-intelligence-fyp.git
-cd volleyball-tactical-intelligence-fyp
-pip install -r requirements.txt
-uvicorn app.main:app --reload</code></pre>
-          </div>
-
-          <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; justify-content: center;">
-            <a href="https://github.com/punithsai18/volleyball-tactical-intelligence-fyp" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
-              <span>📁</span> Browse Project Files
-            </a>
-            <a href="https://github.com/punithsai18/volleyball-tactical-intelligence-fyp/issues" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
-              <span>💬</span> File an Issue / Request
-            </a>
-            <button class="btn btn-primary" onclick="window.location.href = apiUrl('/api/download-suite');">
-              <span>📥</span> Download Full Project ZIP
-            </button>
-          </div>
-        </div>
-      </div>
-
-    </section>
-
-  <!-- =========================================================================
-       PRODUCT SHOWCASE & DOWNLOAD MODAL
-       ========================================================================= -->
-  <div class="product-modal-backdrop" id="productShowcaseModal" role="dialog" aria-modal="true" aria-hidden="true">
-    <div class="product-modal-card">
-      
-      <!-- Modal Header -->
-      <div class="modal-card-header">
-        <div class="modal-title-wrap">
-          <div class="modal-eyebrow">
-            <span class="modal-pulse-dot"></span>
-            <span>PRODUCT SHOWCASE & DOWNLOAD PORTAL</span>
-          </div>
-          <h2 class="modal-title">VolleyTactix AI Tactical Intelligence Suite</h2>
-          <p class="modal-desc">Scroll horizontally to inspect system features, spatial visualizers, and benchmark charts.</p>
-        </div>
-        <button class="modal-close-btn" id="modalCloseBtn" title="Close Gallery">✕</button>
-      </div>
-
-      <!-- Horizontal Scrolling Product Photos Carousel -->
-      <div class="modal-gallery-container">
-        <!-- Controls: Left and Right Scroll Buttons -->
-        <button class="gallery-nav-btn prev-btn" id="galleryPrevBtn" title="Scroll Left">‹</button>
-        <button class="gallery-nav-btn next-btn" id="galleryNextBtn" title="Scroll Right">›</button>
-
-        <div class="modal-photo-carousel" id="modalPhotoCarousel">
-          <!-- Card 1 -->
-          <div class="photo-slide-card">
-            <div class="slide-image-wrapper">
-              <img src="/static/gallery/01_court_radar.png" alt="2D Tactical Radar & Court Trajectories" loading="lazy">
-              <span class="slide-badge">2D Court Radar</span>
-            </div>
-            <div class="slide-content">
-              <h4>Court Spatial Mesh & Formation Tracking</h4>
-              <p>Convex hull territorial envelope, minimum spanning tree graph, and real-time velocity vectors across 29 frames.</p>
-            </div>
-          </div>
-
-          <!-- Card 2 -->
-          <div class="photo-slide-card">
-            <div class="slide-image-wrapper">
-              <img src="/static/gallery/02_vision_tracking.png" alt="YOLOv11 AI Video Detection" loading="lazy">
-              <span class="slide-badge">AI Video Vision</span>
-            </div>
-            <div class="slide-content">
-              <h4>Dual-Detector Computer Vision Tracking</h4>
-              <p>Simultaneous player pose skeleton extraction and specialized volleyball tracking with broadcast telemetry annotation.</p>
-            </div>
-          </div>
-
-          <!-- Card 3 -->
-          <div class="photo-slide-card">
-            <div class="slide-image-wrapper">
-              <img src="/static/gallery/03_tactical_fingerprint.png" alt="Tactical Fingerprint Analysis" loading="lazy">
-              <span class="slide-badge">Spatial Biomechanics</span>
-            </div>
-            <div class="slide-content">
-              <h4>Tactical Fingerprint & Coordination Archetypes</h4>
-              <p>Invariant feature profiling distinguishing Coordinated Attack, Coordinated Defense, Delayed Support, and Spacing Breakdown.</p>
-            </div>
-          </div>
-
-          <!-- Card 4 -->
-          <div class="photo-slide-card">
-            <div class="slide-image-wrapper">
-              <img src="/static/gallery/04_model_consensus.png" alt="13-Model Ensemble Benchmark" loading="lazy">
-              <span class="slide-badge">Ensemble Consensus</span>
-            </div>
-            <div class="slide-content">
-              <h4>13-Model Ensemble & Confusion Duel</h4>
-              <p>Simultaneous inference across 9 ML and 4 Deep Learning sequence classifiers with architectural head-to-head duels.</p>
-            </div>
-          </div>
-
-          <!-- Card 5 -->
-          <div class="photo-slide-card">
-            <div class="slide-image-wrapper">
-              <img src="/static/gallery/05_olympic_timeline.png" alt="Paris 2024 Olympic Match Replay" loading="lazy">
-              <span class="slide-badge">Olympic Replay</span>
-            </div>
-            <div class="slide-content">
-              <h4>Paris 2024 Continuous Stream (309 Windows)</h4>
-              <p>Full 5-minute match telemetry stream from Japan vs Argentina with interactive scrubber and autoplay sequence tracking.</p>
-            </div>
-          </div>
-
-          <!-- Card 6 -->
-          <div class="photo-slide-card">
-            <div class="slide-image-wrapper">
-              <img src="/static/gallery/06_pipeline_architecture.png" alt="End-to-End Pipeline Architecture" loading="lazy">
-              <span class="slide-badge">Pipeline Workflow</span>
-            </div>
-            <div class="slide-content">
-              <h4>End-to-End System Architecture</h4>
-              <p>Raw video ingestion, 18-dimensional invariant geometry transformation, and low-entropy tactical consensus verdict.</p>
-            </div>
-          </div>
-
-          <!-- Card 7 -->
-          <div class="photo-slide-card">
-            <div class="slide-image-wrapper">
-              <img src="/static/gallery/07_lovo_benchmark.png" alt="LOVO Cross-Match Benchmark" loading="lazy">
-              <span class="slide-badge">LOVO Benchmark</span>
-            </div>
-            <div class="slide-content">
-              <h4>Leave-One-Video-Out Evaluation Matrix</h4>
-              <p>Rigorous cross-match generalization validation demonstrating HistGradientBoosting #1 accuracy (66.8% LOVO, 0.66 Macro-F1).</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Scroll Helper Indicator -->
-      <div class="gallery-scroll-hint">
-        <span>👈 Drag or click arrows to scroll product photos 👉</span>
-      </div>
-
-      <!-- Action Footer: Prominent Animated Download Button (Below Photos) -->
-      <div class="modal-download-footer">
-        <a href="/api/download-suite" download="volleytactix_ai_tactical_suite.zip" class="btn-modal-download-primary" id="modalDownloadMainBtn">
-          <span class="dl-anim-icon">📥</span>
-          <div class="dl-text-wrap">
-            <span class="dl-main-title">Download Complete Tactical Suite</span>
-            <span class="dl-sub-title">Pre-Trained 13 Models, Olympic Dataset Telemetry, Leaderboard CSV & Quickstart Guide (.ZIP)</span>
-          </div>
-          <span class="dl-badge-chip">FREE • 1.2 MB</span>
-        </a>
-
-        <button class="btn-modal-export-json" id="modalQuickExportBtn">
-          <span>📊</span> Export Current Tactical JSON Report
+        <button class="portal-enter-arena-btn" id="glyphEnterSectionBtn" title="Slide Down into Live Match HUD" onclick="slideDownToLiveMatch()">
+          <span>Slide to Live Match HUD</span>
+          <span class="portal-enter-arrow">↓</span>
         </button>
       </div>
 
     </div>
+  </section>
+
+  <!-- Main Application Container -->
+  <div class="app-layout" id="appLayout">
+
+    <!-- ========================================================================= -->
+    <!-- 1. LEFT FLOATING GLASS SIDEBAR (Volleyball Edition)                       -->
+    <!-- ========================================================================= -->
+    <aside class="sidebar-glass" id="mainSidebar">
+      <!-- Brand Header -->
+      <div class="brand-badge" id="brandLogoBtn" title="VolleyTactix AI • 4 Tactical Classes"
+        onclick="switchTab('tab-glyph-portal')">
+        <div class="brand-icon-circle">
+          <svg class="brand-svg-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <circle cx="12" cy="12" r="10" stroke="var(--neon-lime)" stroke-width="2.2" />
+            <path d="M12 2c0 5-3 8-7 9.5" stroke="var(--neon-lime)" stroke-width="1.8" stroke-linecap="round" />
+            <path d="M2 14c4 1 7.5.5 10-2" stroke="var(--neon-lime)" stroke-width="1.8" stroke-linecap="round" />
+            <path d="M12 12c2.5 1.5 4 4.5 4.5 8.5" stroke="var(--neon-lime)" stroke-width="1.8"
+              stroke-linecap="round" />
+            <path d="M19 5.5c-3.5 2-5.5 4.5-7 6.5" stroke="var(--neon-lime)" stroke-width="1.8"
+              stroke-linecap="round" />
+            <path d="M12 12c1.5-1 4.5-1.5 8.5-1" stroke="var(--neon-lime)" stroke-width="1.8" stroke-linecap="round" />
+            <path d="M7 21c1-4 3-7 5-9" stroke="var(--neon-lime)" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="brand-text-col">
+          <span class="brand-name">VolleyTactix</span>
+          <span class="brand-subname">4 TACTICAL CLASSES</span>
+        </div>
+      </div>
+
+      <!-- 4 Classes Section Header -->
+      <div class="classes-intro-header">
+        <span class="classes-kicker">SPATIAL COORDINATION</span>
+        <h2 class="classes-title">4 Tactical Classes</h2>
+        <p class="classes-desc">Automated whole-team formation recognition learned across 13 sequence classifiers.</p>
+      </div>
+
+      <!-- 4 Classes Cards List -->
+      <div class="tactical-classes-list" id="tacticalClassesList">
+        <!-- Class 1: Coordinated Attack -->
+        <div class="tactic-card active" data-tactic="attack" data-class-key="attack" id="cardTacticAttack"
+          title="Click to view Coordinated Attack video & tactical breakdown" onclick="openClassDetailPage('attack')">
+          <div class="tactic-card-header">
+            <span class="tactic-badge badge-attack">CLASS 01 • ATTACK</span>
+            <span class="tactic-status-dot dot-attack"></span>
+          </div>
+          <h3 class="tactic-name">Coordinated Attack</h3>
+          <p class="tactic-text">
+            Synchronized offensive approach. Setters and hitters execute multi-option tempo (quick, pipe, slide) while
+            decoy runners pin opposing blockers.
+          </p>
+          <div class="tactic-meta-row">
+            <span class="tactic-metric">Compactness: <strong>High</strong></span>
+            <span class="tactic-metric">Approach: <strong>129 km/h</strong></span>
+          </div>
+          <div class="tactic-card-action">
+            <span class="action-text">Watch Video & Details</span>
+            <span class="action-arrow">→</span>
+          </div>
+        </div>
+
+        <!-- Class 2: Coordinated Defense -->
+        <div class="tactic-card" data-tactic="defense" data-class-key="defense" id="cardTacticDefense"
+          title="Click to view Coordinated Defense video & tactical breakdown" onclick="openClassDetailPage('defense')">
+          <div class="tactic-card-header">
+            <span class="tactic-badge badge-defense">CLASS 02 • DEFENSE</span>
+            <span class="tactic-status-dot dot-defense"></span>
+          </div>
+          <h3 class="tactic-name">Coordinated Defense</h3>
+          <p class="tactic-text">
+            Disciplined structural shifting. Formations move as a cohesive defensive unit with double/triple block wall
+            alignment and perimeter dig coverage.
+          </p>
+          <div class="tactic-meta-row">
+            <span class="tactic-metric">Coverage: <strong>84%</strong></span>
+            <span class="tactic-metric">Wall: <strong>Sealed</strong></span>
+          </div>
+          <div class="tactic-card-action">
+            <span class="action-text">Watch Video & Details</span>
+            <span class="action-arrow">→</span>
+          </div>
+        </div>
+
+        <!-- Class 3: Delayed Support -->
+        <div class="tactic-card" data-tactic="support" data-class-key="support" id="cardTacticSupport"
+          title="Click to view Delayed Support video & tactical breakdown" onclick="openClassDetailPage('support')">
+          <div class="tactic-card-header">
+            <span class="tactic-badge badge-support">CLASS 03 • TRANSITION</span>
+            <span class="tactic-status-dot dot-support"></span>
+          </div>
+          <h3 class="tactic-name">Delayed Support</h3>
+          <p class="tactic-text">
+            Out-of-system recovery. Support players react late after ball contact, requiring emergency scramble
+            positioning and high-tempo rescue sets.
+          </p>
+          <div class="tactic-meta-row">
+            <span class="tactic-metric">MST Dist: <strong>High</strong></span>
+            <span class="tactic-metric">Delay: <strong>+0.38s</strong></span>
+          </div>
+          <div class="tactic-card-action">
+            <span class="action-text">Watch Video & Details</span>
+            <span class="action-arrow">→</span>
+          </div>
+        </div>
+
+        <!-- Class 4: Spacing Breakdown -->
+        <div class="tactic-card" data-tactic="breakdown" data-class-key="breakdown" id="cardTacticBreakdown"
+          title="Click to view Spacing Breakdown video & tactical breakdown" onclick="openClassDetailPage('breakdown')">
+          <div class="tactic-card-header">
+            <span class="tactic-badge badge-breakdown">CLASS 04 • VOID / ERROR</span>
+            <span class="tactic-status-dot dot-breakdown"></span>
+          </div>
+          <h3 class="tactic-name">Spacing Breakdown</h3>
+          <p class="tactic-text">
+            Formation structural failure. Players become overly dispersed or collide due to seam miscommunication,
+            leaving vulnerable open court voids.
+          </p>
+          <div class="tactic-meta-row">
+            <span class="tactic-metric">Entropy: <strong>0.81</strong></span>
+            <span class="tactic-metric">Void: <strong>Critical</strong></span>
+          </div>
+          <div class="tactic-card-action">
+            <span class="action-text">Watch Video & Details</span>
+            <span class="action-arrow">→</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar Bottom Navigation Mini Toolbar -->
+      <div class="sidebar-bottom-panel">
+        <div class="mini-nav-buttons-row">
+          <button class="nav-mini-btn" id="sidebarTriggerPortal" title="Launch Full-Page 3D VOLLEY Camera Portal"
+            onclick="switchTab('tab-glyph-portal')">
+            <span class="mini-icon">✦</span>
+            <span>VOLLEY</span>
+          </button>
+          <button class="nav-mini-btn" id="sidebarTriggerDownload" title="Download Desktop Workstation & 13 ML Models"
+            onclick="switchTab('tab-download-stage')">
+            <span class="mini-icon">💻</span>
+            <span>Desktop</span>
+          </button>
+          <button class="nav-mini-btn" id="sidebarTriggerModels" title="View 13 ML & DL Model Benchmarks"
+            onclick="switchTab('tab-analytics')">
+            <span class="mini-icon">🏆</span>
+            <span>Models</span>
+          </button>
+          <button class="nav-mini-btn" id="sidebarTriggerSandbox" title="Open Interactive Tactical Sandbox"
+            onclick="switchTab('tab-insights')">
+            <span class="mini-icon">⚡</span>
+            <span>Sandbox</span>
+          </button>
+        </div>
+        <!-- Analyst Signature -->
+        <div class="user-profile-card">
+          <div class="avatar-ring">
+            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80"
+              alt="Tactical Analyst" class="avatar-img" />
+            <span class="online-indicator"></span>
+          </div>
+          <div class="user-meta">
+            <span class="user-name">Volley Analyst</span>
+            <span class="user-badge">FIVB PRO</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ========================================================================= -->
+    <!-- 2. MAIN CENTER ARENA & LIVE VOLLEYBALL HUD VIEWPORT                       -->
+    <!-- ========================================================================= -->
+    <main class="main-viewport">
+
+      <!-- TOP GLASS NAVBAR -->
+      <!-- TOP COMMAND BOX (Volleyball Tactical Intelligence Product Header) -->
+      <header class="top-navbar-glass" id="topNavbarGlass">
+
+        <!-- Primary Row: Brand, Match Selector, Download APK, and Actions -->
+        <div class="top-navbar-main-row">
+
+          <!-- Left: Brand + Match Selector -->
+          <div class="top-box-left">
+            <div class="top-brand-group">
+              <div class="top-brand-icon" title="VolleyTactix AI Core">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <circle cx="12" cy="12" r="10" stroke="var(--neon-lime)" stroke-width="2" />
+                  <path d="M12 2c0 5-3 8-7 9.5" stroke="var(--neon-lime)" stroke-width="1.6" stroke-linecap="round" />
+                  <path d="M2 14c4 1 7.5.5 10-2" stroke="var(--neon-lime)" stroke-width="1.6" stroke-linecap="round" />
+                  <path d="M12 12c2.5 1.5 4 4.5 4.5 8.5" stroke="var(--neon-lime)" stroke-width="1.6"
+                    stroke-linecap="round" />
+                  <path d="M19 5.5c-3.5 2-5.5 4.5-7 6.5" stroke="var(--neon-lime)" stroke-width="1.6"
+                    stroke-linecap="round" />
+                </svg>
+              </div>
+              <div class="top-brand-text">
+                <div class="top-brand-title-row">
+                  <span class="top-brand-title">VolleyTactix AI</span>
+                  <span class="top-product-pill">PRODUCT DEMO</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Match Selector & Score -->
+            <div class="top-box-match-row">
+              <div class="match-select-dropdown">
+                <select id="matchSelector" class="glass-select match-title-select"
+                  aria-label="Select Volleyball Match Dataset">
+                  <option value="volleyball_poland_usa" selected>Poland vs USA</option>
+                  <option value="volleyball_poland_brazil">Brazil vs Poland</option>
+                  <option value="coord_attack_demo">Japan vs Argentina</option>
+                  <option value="volleyball_poland_italy">Poland vs Italy</option>
+                </select>
+                <div class="select-chevron">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
+                </div>
+              </div>
+              <span class="top-box-score-chip" id="topBoxScoreChip">Sets: 03 - 01</span>
+            </div>
+          </div>
+
+          <!-- Right: Download APK CTA, Theme & Scoreboard -->
+          <div class="top-box-right">
+            <!-- Download Desktop App Button (High Priority Hero CTA) -->
+            <button class="glass-action-btn apk-hero-btn" id="navDownloadApkBtn"
+              title="Download VolleyTactix Desktop Workstation & 13 ML Models">
+              <svg class="apk-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                <line x1="8" y1="21" x2="16" y2="21" />
+                <line x1="12" y1="17" x2="12" y2="21" />
+              </svg>
+              <span class="apk-btn-text">Download Desktop App</span>
+              <span class="apk-pill-tag">v2.4</span>
+            </button>
+
+            <!-- Color Theme Switcher -->
+            <div class="theme-switcher-pill" title="Switch UI Color Palette">
+              <span class="theme-icon">🎨</span>
+              <select class="theme-select" id="themeSelector" aria-label="Select UI Color Palette">
+                <option value="light" selected>☀️ Light Theme (Default)</option>
+                <option value="cyan">Cyber Cyan (Dark)</option>
+                <option value="gold">Olympic Gold</option>
+                <option value="coral">Sunset Blaze</option>
+                <option value="violet">Hyper Violet</option>
+                <option value="lime">Neon Volt</option>
+              </select>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Secondary Row: Kinetic Telemetry Strip (21st.dev Metric Badges) -->
+        <div class="top-box-telemetry-row" id="topBoxTelemetryStrip">
+          <div class="top-telemetry-pill" title="Peak Attack Spike Velocity">
+            <span class="pill-icon">⚡</span>
+            <span class="pill-kicker">Peak Spike</span>
+            <strong class="pill-readout" id="topNavSpeedVal">129 km/h</strong>
+          </div>
+          <div class="top-telemetry-pill" title="Ball Topspin Rotations per Minute">
+            <span class="pill-icon">🔄</span>
+            <span class="pill-kicker">Ball Topspin</span>
+            <strong class="pill-readout" id="topNavSpinVal">2,874 rpm</strong>
+          </div>
+          <div class="top-telemetry-pill" title="Downward Departure Attack Vector">
+            <span class="pill-icon">📐</span>
+            <span class="pill-kicker">Attack Angle</span>
+            <strong class="pill-readout" id="topNavAngleVal">25°</strong>
+          </div>
+          <div class="top-telemetry-pill highlight-class" title="Active Whole-Team Tactical Formation">
+            <span class="pill-icon">🎯</span>
+            <span class="pill-kicker">Formation</span>
+            <strong class="pill-readout" id="topNavClassVal">Coordinated Attack</strong>
+          </div>
+        </div>
+
+      </header>
+
+      <!-- ========================================================================= -->
+      <!-- TAB: LIVE MATCH STAGE (VOLLEYBALL TACTICAL ARENA)                          -->
+      <!-- ========================================================================= -->
+      <section class="tab-stage active" id="tab-live-match-stage">
+
+        <!-- Live Court / Video Container with Dynamic Tracking Overlays -->
+        <div class="court-visualizer-container" id="courtContainer">
+
+          <!-- Background Video / Media Element -->
+          <div class="media-underlay" id="mediaUnderlay">
+            <img id="matchImageFallback" src="/static/volleyball_poland_usa.jpg" alt="Olympic Volleyball Final"
+              class="active-match-media" />
+            <video id="matchVideoPlayer" src="/static/outputs/coord_attack_demo.mp4" autoplay muted loop playsinline
+              preload="auto" class="active-match-media hidden"></video>
+            <div class="media-vignette-overlay"></div>
+          </div>
+
+          <!-- =============================================================== -->
+          <!-- REAL-TIME VOLLEYBALL HUD TRACKING OVERLAYS                      -->
+          <!-- =============================================================== -->
+          <div class="hud-overlay-layer" id="hudLayer">
+
+            <!-- 1. Player Footprint Tracking Spotlight (At the net / spiker) -->
+            <div class="player-hud-anchor" id="playerAnchor" style="top: 38%; left: 40%;">
+              <div class="player-ground-ellipse">
+                <div class="ellipse-pulse"></div>
+              </div>
+              <div class="player-name-tag">
+                <span id="activePlayerName">Micah Christenson #12 (USA) • Reach: 3.65m</span>
+              </div>
+            </div>
+
+            <!-- 2. Real-Time Volleyball Kinetic Telemetry (Spike Speed, Spin RPM, Downward Departure Angle) -->
+            <div class="ball-telemetry-hud" id="ballTelemetryHud" style="top: 22%; left: 45%;">
+
+              <!-- Metric Readouts -->
+              <div class="telemetry-readouts">
+                <div class="telemetry-stat">
+                  <span class="stat-label">Spike speed</span>
+                  <div class="stat-value-group">
+                    <span class="stat-number" id="liveSpeedVal">128</span>
+                    <span class="stat-unit">km/h</span>
+                  </div>
+                </div>
+
+                <div class="telemetry-stat">
+                  <span class="stat-label">Ball topspin</span>
+                  <div class="stat-value-group">
+                    <span class="stat-number" id="liveEffectVal">2850</span>
+                    <span class="stat-unit">rpm</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Arc Departure Angle Visualizer Dial (Aiming downward into court) -->
+              <div class="departure-arc-widget">
+                <svg class="arc-gauge-svg" viewBox="0 0 200 110">
+                  <defs>
+                    <linearGradient id="arcGlowGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="var(--neon-lime)" stop-opacity="0.1" />
+                      <stop offset="50%" stop-color="var(--neon-lime)" stop-opacity="0.9" />
+                      <stop offset="100%" stop-color="var(--accent-secondary)" stop-opacity="0.1" />
+                    </linearGradient>
+                    <radialGradient id="arcFanGrad" cx="50%" cy="100%" r="90%">
+                      <stop offset="0%" stop-color="var(--neon-lime)" stop-opacity="0.4" />
+                      <stop offset="60%" stop-color="var(--neon-lime)" stop-opacity="0.12" />
+                      <stop offset="100%" stop-color="var(--neon-lime)" stop-opacity="0" />
+                    </radialGradient>
+                  </defs>
+                  <!-- Sector fan glow -->
+                  <path d="M 20 100 A 80 80 0 0 1 180 100 Z" fill="url(#arcFanGrad)" />
+                  <!-- Arc border -->
+                  <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="url(#arcGlowGrad)" stroke-width="3"
+                    stroke-linecap="round" />
+                  <!-- Departure vertical guideline -->
+                  <line x1="100" y1="20" x2="100" y2="100" stroke="var(--neon-lime)" stroke-width="1.5"
+                    stroke-dasharray="3,3" opacity="0.6" />
+                  <!-- Departure angle vector -->
+                  <line x1="100" y1="100" x2="148" y2="35" stroke="var(--neon-lime)" stroke-width="2.5"
+                    stroke-linecap="round" />
+                </svg>
+              </div>
+
+              <!-- Ball Target Reticle (Right on the volleyball) -->
+              <div class="ball-target-reticle" id="ballReticle">
+                <div class="reticle-ring-outer"></div>
+                <div class="reticle-ring-inner"></div>
+                <div class="reticle-core-ball"></div>
+              </div>
+
+              <!-- Departure Angle Label Below -->
+              <div class="departure-label-group">
+                <span class="departure-subtext">Downward attack angle</span>
+                <span class="departure-degrees" id="liveAngleVal">24°</span>
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- =============================================================== -->
+          <!-- 3. BOTTOM-LEFT FLOATING VOLLEYBALL GLASS CARDS                  -->
+          <!-- =============================================================== -->
+          <div class="bottom-floating-cards">
+
+            <!-- CARD A: VOLLEYBALL HEAT MAP (9m x 9m Half Court) -->
+            <div class="glass-card card-heatmap" id="cardHeatmap">
+              <div class="card-header-row">
+                <span class="card-title">Attack Heat Map (FIVB 9m × 9m)</span>
+                <div class="card-header-controls">
+                  <div class="pill-set-toggle">
+                    <button class="set-pill active" data-set="1">Set 01</button>
+                    <button class="set-pill" data-set="2">Set 02</button>
+                    <button class="set-pill" data-set="3">Set 03</button>
+                  </div>
+                  <button class="icon-expand-btn" id="expandHeatmapBtn" title="Inspect Full 2D Formation Radar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <line x1="7" y1="17" x2="17" y2="7" />
+                      <polyline points="7 7 17 7 17 17" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="heatmap-courts-row">
+                <!-- Half 1: Poland Front Court -->
+                <div class="half-court-col">
+                  <div class="court-stat-row">
+                    <span class="half-label" id="half1Label">Front Attack</span>
+                    <span class="coverage-label">Coverage <strong id="covHalf1">84%</strong></span>
+                  </div>
+                  <div class="mini-court-canvas-box">
+                    <canvas id="miniHeatmapCanvas1" width="160" height="96"></canvas>
+                  </div>
+                </div>
+
+                <!-- Half 2: USA Defense Floor -->
+                <div class="half-court-col">
+                  <div class="court-stat-row">
+                    <span class="half-label" id="half2Label">Floor Digs</span>
+                    <span class="coverage-label">Coverage <strong id="covHalf2">79%</strong></span>
+                  </div>
+                  <div class="mini-court-canvas-box">
+                    <canvas id="miniHeatmapCanvas2" width="160" height="96"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- CARD B: VOLLEYBALL MATCH SETS & VICTORIES -->
+            <div class="glass-card card-history" id="cardMatchHistory">
+              <div class="card-header-row">
+                <span class="card-title" id="historyCardTitle">Sets • 25-22, 23-25, 25-21, 26-24</span>
+                <button class="icon-expand-btn" id="expandHistoryBtn" title="Inspect 13-Model Predictions">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <line x1="7" y1="17" x2="17" y2="7" />
+                    <polyline points="7 7 17 7 17 17" />
+                  </svg>
+                </button>
+              </div>
+
+              <div class="history-players-row">
+                <!-- Team / Player 1 -->
+                <div class="history-player-card">
+                  <div class="player-photo-wrap">
+                    <img
+                      src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=150&q=80"
+                      alt="Bartosz Kurek" class="player-headshot" id="p1Headshot" />
+                    <span class="country-flag-badge" id="p1FlagBadge">🇵🇱</span>
+                  </div>
+                  <span class="player-display-name" id="p1Name">Poland (POL)</span>
+                </div>
+
+                <!-- Center Sets Won Block -->
+                <div class="victories-summary-block">
+                  <span class="victories-title">Sets Won</span>
+                  <div class="victories-meters-row">
+                    <!-- Left Sets & Blocks -->
+                    <div class="score-block-col">
+                      <span class="victory-count" id="p1Victories">03</span>
+                      <div class="meter-bar-blocks" id="p1MeterBlocks">
+                        <span class="bar-block filled"></span>
+                        <span class="bar-block filled"></span>
+                        <span class="bar-block filled"></span>
+                        <span class="bar-block empty"></span>
+                        <span class="bar-block empty"></span>
+                      </div>
+                    </div>
+
+                    <!-- Right Sets & Blocks -->
+                    <div class="score-block-col">
+                      <span class="victory-count" id="p2Victories">01</span>
+                      <div class="meter-bar-blocks" id="p2MeterBlocks">
+                        <span class="bar-block filled"></span>
+                        <span class="bar-block empty"></span>
+                        <span class="bar-block empty"></span>
+                        <span class="bar-block empty"></span>
+                        <span class="bar-block empty"></span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Team / Player 2 -->
+                <div class="history-player-card">
+                  <div class="player-photo-wrap">
+                    <img
+                      src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=150&q=80"
+                      alt="Micah Christenson" class="player-headshot" id="p2Headshot" />
+                    <span class="country-flag-badge" id="p2FlagBadge">🇺🇸</span>
+                  </div>
+                  <span class="player-display-name" id="p2Name">USA (USA)</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- ========================================================================= -->
+      <!-- TAB 2: INTERACTIVE SCROLL EXPANSION HERO (Volleyball Edition)             -->
+      <!-- ========================================================================= -->
+      <section class="tab-stage" id="tab-scroll-hero-stage">
+        <div class="scroll-expand-wrapper" id="scrollExpandWrapper">
+          <div class="scroll-expand-media-box" id="expandMediaBox">
+            <img id="expandHeroImage" src="/static/volleyball_poland_usa.jpg" alt="Olympic Volleyball Final"
+              class="expand-video-el" />
+            <div class="hero-blend-title-group" id="heroTitleGroup">
+              <h2 class="hero-word-first" id="heroWord1">VOLLEYBALL</h2>
+              <h2 class="hero-word-rest" id="heroWord2">TACTICAL INTELLIGENCE</h2>
+            </div>
+            <div class="hero-meta-subtitle">
+              <p class="hero-event-tag">FIVB Olympic Final • Whole-Team 6-Player Spatial Tracking</p>
+              <p class="hero-scroll-hint">Scroll down or drag slider to expand volleyball arena</p>
+            </div>
+          </div>
+
+          <!-- Expansion Progress Slider Controls -->
+          <div class="hero-slider-dock">
+            <span class="slider-label">Arena Expansion:</span>
+            <input type="range" id="heroExpandSlider" min="0" max="1" step="0.01" value="0.25" class="glass-slider" />
+            <button class="glass-action-btn primary-glow" id="toggleMediaModeBtn">
+              <span id="heroMediaModeText">Switch to Video Mode</span>
+            </button>
+            <button class="glass-action-btn" id="closeHeroExpandBtn">
+              <span>Back to Live Match</span>
+            </button>
+          </div>
+
+          <!-- Hero Deep Content (Revealed on expansion) -->
+          <div class="hero-expanded-content" id="heroRevealedContent">
+            <div class="feature-cards-grid">
+              <div class="hero-feature-card">
+                <div class="feature-num">01</div>
+                <h3>FIVB 9m × 18m Homography</h3>
+                <p>Projects uncalibrated broadcast video coordinates directly onto standardized court dimensions,
+                  tracking setter release speed and spike trajectories up to 132 km/h.</p>
+              </div>
+              <div class="hero-feature-card">
+                <div class="feature-num">02</div>
+                <h3>13-Model Sequence Ensemble</h3>
+                <p>From HistGradientBoosting (66.8% LOVO cross-validated accuracy) to InceptionTime, TCN, BiLSTM, and
+                  Mamba state space sequence classifiers.</p>
+              </div>
+              <div class="hero-feature-card">
+                <div class="feature-num">03</div>
+                <h3>Coordinated Formation Recognition</h3>
+                <p>Instant classification across 4 phases: Coordinated Attack, Perimeter Defense, Triple Block Coverage,
+                  and Spacing Breakdown.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ========================================================================= -->
+      <!-- TAB 4: COMPLETE 29-FRAME FORMATION RADAR & FIVB ANALYTICS                 -->
+      <!-- ========================================================================= -->
+      <section class="tab-stage" id="tab-analytics-stage">
+        <div class="analytics-dashboard-grid">
+
+          <!-- Formation Radar Court 2D Canvas -->
+          <div class="radar-court-card glass-card">
+            <div class="card-header-row">
+              <div>
+                <h3 class="card-title">2D Volleyball Formation Radar (FIVB 9m × 18m Court)</h3>
+                <p class="card-subtitle">Projected coordinates for Ball (🟡) + 6 Players (🔵 P1 Setter, P2-P6) across 29
+                  video frames</p>
+              </div>
+              <div class="radar-controls-row">
+                <button class="glass-action-btn back-arena-btn" onclick="switchTab('tab-live-match')">← Back to
+                  Arena</button>
+                <button class="glass-action-btn" id="radarPlayBtn">▶ Play Rally</button>
+                <button class="glass-action-btn" id="radarResetBtn">↺ Reset</button>
+              </div>
+            </div>
+
+            <!-- Court Canvas -->
+            <div class="radar-canvas-wrap">
+              <canvas id="formationRadarCanvas" width="900" height="520"></canvas>
+            </div>
+
+            <!-- Timeline Scrubber -->
+            <div class="timeline-scrubber-bar">
+              <span class="scrub-label">Frame:</span>
+              <input type="range" id="radarFrameSlider" min="0" max="28" value="0" class="glass-slider" />
+              <span class="frame-counter" id="radarFrameCounter">1 / 29</span>
+            </div>
+          </div>
+
+          <!-- Tactical Consensus & Model Prediction Readout -->
+          <div class="prediction-sidebar-card glass-card">
+            <h3 class="card-title">Live Tactical Prediction</h3>
+            <p class="card-subtitle">Active Model: <strong id="activeModelLabel" class="text-lime">HistGradientBoosting
+                (#1)</strong></p>
+
+            <div class="dominant-class-badge" id="dominantClassBadge">
+              <span class="class-icon">🏐</span>
+              <div class="class-text-group">
+                <span class="predicted-name" id="predictedTacticalClass">Coordinated Attack</span>
+                <span class="predicted-conf" id="predictedConfidence">Confidence: 94.2%</span>
+              </div>
+            </div>
+
+            <div class="class-probabilities-list">
+              <div class="prob-row">
+                <span class="prob-name">Coordinated Attack</span>
+                <div class="prob-bar-track">
+                  <div class="prob-bar-fill fill-lime" id="barCoordAttack" style="width: 94.2%"></div>
+                </div>
+                <span class="prob-val" id="valCoordAttack">94.2%</span>
+              </div>
+              <div class="prob-row">
+                <span class="prob-name">Perimeter Defense</span>
+                <div class="prob-bar-track">
+                  <div class="prob-bar-fill fill-blue" id="barPerimDefense" style="width: 3.1%"></div>
+                </div>
+                <span class="prob-val" id="valPerimDefense">3.1%</span>
+              </div>
+              <div class="prob-row">
+                <span class="prob-name">Block Coverage</span>
+                <div class="prob-bar-track">
+                  <div class="prob-bar-fill fill-purple" id="barBlockCoverage" style="width: 1.8%"></div>
+                </div>
+                <span class="prob-val" id="valBlockCoverage">1.8%</span>
+              </div>
+              <div class="prob-row">
+                <span class="prob-name">Spacing Breakdown</span>
+                <div class="prob-bar-track">
+                  <div class="prob-bar-fill fill-red" id="barSpacingBreakdown" style="width: 0.9%"></div>
+                </div>
+                <span class="prob-val" id="valSpacingBreakdown">0.9%</span>
+              </div>
+            </div>
+
+            <!-- Model Switcher Selector -->
+            <div class="model-picker-group">
+              <label for="radarModelSelect">Change Active Model:</label>
+              <select id="radarModelSelect" class="glass-select">
+                <option value="hist_gradient_boosting">#1 HistGradientBoosting (66.8% LOVO)</option>
+                <option value="inceptiontime">#2 InceptionTime Deep CNN (64.9%)</option>
+                <option value="extra_trees">#3 ExtraTrees (64.9%)</option>
+                <option value="gradient_boosting">#4 GradientBoosting (64.8%)</option>
+                <option value="rbf_svm">#5 RBF-SVM (64.2%)</option>
+                <option value="random_forest">#6 RandomForest (63.9%)</option>
+                <option value="mlp">#7 MLP Neural Net (61.1%)</option>
+                <option value="knn">#8 k-NN (60.0%)</option>
+                <option value="linear_svm">#9 Linear SVM (59.2%)</option>
+                <option value="logistic_regression">#10 Logistic Regression (58.5%)</option>
+                <option value="tcn">#11 Temporal ConvNet TCN (49.0%)</option>
+                <option value="bilstm">#12 BiLSTM+Attention (48.9%)</option>
+                <option value="mamba">#13 Mamba State Space (47.1%)</option>
+              </select>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ========================================================================= -->
+      <!-- TAB 5: 13 MODELS LEADERBOARD & CONSENSUS MATRIX                           -->
+      <!-- ========================================================================= -->
+      <section class="tab-stage" id="tab-rankings-stage">
+        <div class="rankings-container glass-card">
+          <div class="card-header-row">
+            <div>
+              <h2 class="card-title">13-Model Benchmarking Leaderboard</h2>
+              <p class="card-subtitle">Comprehensive Leave-One-Video-Out (LOVO) cross-validation results across machine
+                learning & deep learning architectures</p>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+              <button class="glass-action-btn back-arena-btn" onclick="switchTab('tab-live-match')">← Back to
+                Arena</button>
+              <button class="glass-action-btn primary-glow" id="runAllConsensusBtn">⚡ Run 13-Model Consensus</button>
+            </div>
+          </div>
+
+          <!-- Leaderboard Table -->
+          <div class="table-responsive-wrap">
+            <table class="leaderboard-table" id="leaderboardTable">
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Model Architecture</th>
+                  <th>Type</th>
+                  <th>Test Accuracy</th>
+                  <th>Test F1 Score</th>
+                  <th>Train Acc</th>
+                  <th>Architecture Highlights</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboardTbody">
+                <!-- Populated dynamically via /api/models -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Consensus Chart Canvas -->
+          <div class="consensus-chart-box">
+            <h3 class="card-title" style="margin-bottom: 1rem;">Cross-Architecture Consensus Distribution</h3>
+            <canvas id="consensusChartCanvas" height="90"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================================= -->
+      <!-- TAB 6: INTERACTIVE TACTICAL SANDBOX (FIVB Volleyball Court)               -->
+      <!-- ========================================================================= -->
+      <section class="tab-stage" id="tab-insights-stage">
+        <div class="sandbox-container glass-card">
+          <div class="card-header-row">
+            <div>
+              <h2 class="card-title">Interactive Tactical Formation Sandbox</h2>
+              <p class="card-subtitle">Drag and drop the volleyball and all 6 players on the FIVB court to synthesize
+                custom formations and run instant AI prediction!</p>
+            </div>
+            <div class="sandbox-presets-row">
+              <button class="glass-action-btn back-arena-btn" onclick="switchTab('tab-live-match')">← Back to
+                Arena</button>
+              <button class="glass-action-btn" id="presetAttackBtn">Preset: Coordinated Attack</button>
+              <button class="glass-action-btn" id="presetDefenseBtn">Preset: Perimeter Defense</button>
+              <button class="glass-action-btn" id="presetBlockBtn">Preset: Triple Block</button>
+            </div>
+          </div>
+
+          <div class="sandbox-workspace">
+            <div class="sandbox-court-box">
+              <canvas id="sandboxCanvas" width="850" height="480"></canvas>
+              <div class="sandbox-drag-hint">💡 Drag P1 (Setter) or P2-P6 & Ball anywhere on court</div>
+            </div>
+
+            <div class="sandbox-prediction-panel">
+              <h3 class="card-title">Real-Time Formation Prediction</h3>
+              <div class="sandbox-badge-result" id="sandboxResultBadge">
+                <span class="badge-icon">🎯</span>
+                <span class="badge-name" id="sandboxResultName">Coordinated Attack</span>
+              </div>
+              <div class="sandbox-confidence-gauge">
+                <div class="gauge-label">
+                  <span>Confidence</span>
+                  <strong id="sandboxConfidenceVal">96.4%</strong>
+                </div>
+                <div class="prob-bar-track">
+                  <div class="prob-bar-fill fill-lime" id="sandboxConfBar" style="width: 96.4%"></div>
+                </div>
+              </div>
+              <div class="player-coords-legend" id="playerCoordsLegend">
+                <!-- Coordinates listed here -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================================= -->
+      <!-- TAB 7: FYP RESEARCH DOCUMENTATION & METHODOLOGY                           -->
+      <!-- ========================================================================= -->
+      <section class="tab-stage" id="tab-help-stage">
+        <div class="docs-container glass-card">
+          <div
+            style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+            <div>
+              <h2 class="card-title">Final Year Project (FYP) Technical Overview</h2>
+              <p class="card-subtitle">Automated Tactical Coordination Analysis from Broadcast Volleyball Video Using
+                Dual Detection & Sequence Classifiers</p>
+            </div>
+            <button class="glass-action-btn back-arena-btn" onclick="switchTab('tab-live-match')">← Back to
+              Arena</button>
+          </div>
+          <div class="docs-markdown-body">
+            <h3>Abstract</h3>
+            <p>Modern high-performance sports analytics demands fine-grained tactical recognition from broadcast cameras
+              without requiring wearable sensors or specialized multi-camera rigs. This project introduces an end-to-end
+              computer vision and deep sequence classification pipeline that extracts calibrated 2D court trajectories
+              (6 players + ball across 29 frames) and classifies whole-team tactical coordination into 4 distinct
+              phases: Coordinated Attack, Perimeter Defense, Block Coverage, and Spacing Breakdown.</p>
+
+            <h3>Key Contributions</h3>
+            <ul>
+              <li><strong>Leave-One-Video-Out (LOVO) Validation:</strong> Zero data leakage across 13 distinct match
+                broadcast sequences.</li>
+              <li><strong>13-Model Benchmark:</strong> Comparative evaluation encompassing classic gradient boosted
+                ensembles (HGB achieving 66.8% LOVO accuracy), modern temporal convnets (TCN), recurrent attention
+                architectures (BiLSTM), and selective state space models (Mamba).</li>
+              <li><strong>Live VolleyTactix HUD & Expansion Hero:</strong> Ultra-responsive front-end dashboard
+                mirroring modern broadcast telemetry with spike velocity, topspin RPM, departure angle gauge, and
+                dynamic FIVB heatmaps.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================================= -->
+      <!-- TAB 8: VOLLEYTACTIX DESKTOP APP DOWNLOAD & 13 ML MODELS                   -->
+      <!-- ========================================================================= -->
+      <section class="tab-stage" id="tab-download-stage">
+        <div class="app-download-container glass-card">
+          <div class="download-section-grid">
+            <!-- Left Info Column -->
+            <div class="download-left-col">
+              <div class="download-badge-row">
+                <button class="glass-action-btn back-arena-btn" onclick="switchTab('tab-live-match')">← Back to
+                  Arena</button>
+                <span class="app-tag-badge">💻 WINDOWS 10/11 WORKSTATION (STANDALONE)</span>
+                <span class="app-version-pill">v2.4.0 • Build 20261115</span>
+              </div>
+              <h2 class="download-hero-title">Download VolleyTactix Desktop App</h2>
+              <p class="download-hero-subtitle">
+                FIVB Olympic Volleyball Spatial Tracking, Spike Velocity Radar, and 13-Model Tactical Inference workstation directly
+                on your desktop PC with pre-linked ML models.
+              </p>
+
+              <!-- 4 Feature Highlights Grid -->
+              <div class="download-features-grid">
+                <div class="download-feature-card">
+                  <div class="feat-icon-box">🧠</div>
+                  <h4 class="feat-title">13 Linked Offline Models</h4>
+                  <p class="feat-desc">Mamba, InceptionTime, BiLSTM, TCN & HGB pre-bundled</p>
+                </div>
+                <div class="download-feature-card">
+                  <div class="feat-icon-box">⚡</div>
+                  <h4 class="feat-title">126 km/h Spike Radar</h4>
+                  <p class="feat-desc">Instantaneous velocity, topspin RPM & impact angle</p>
+                </div>
+                <div class="download-feature-card">
+                  <div class="feat-icon-box">🏐</div>
+                  <h4 class="feat-title">Video Upload & Analysis</h4>
+                  <p class="feat-desc">Drag & drop raw broadcast match video for instant recognition</p>
+                </div>
+                <div class="download-feature-card">
+                  <div class="feat-icon-box">📐</div>
+                  <h4 class="feat-title">9m × 18m Court Grid</h4>
+                  <p class="feat-desc">Calibrated camera projection & player coverage heatmaps</p>
+                </div>
+              </div>
+
+              <!-- Download Action Box (Direct Desktop Suite + 13 ML Models Download) -->
+              <div class="apk-download-card-box">
+                <div class="qr-code-wrapper">
+                  <div class="desktop-package-icon-box" title="VolleyTactix Desktop Standalone Suite">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="desktop-box-svg">
+                      <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                      <line x1="8" y1="21" x2="16" y2="21" />
+                      <line x1="12" y1="17" x2="12" y2="21" />
+                    </svg>
+                    <span class="desktop-badge-tag">PC 64-BIT</span>
+                  </div>
+                  <span class="qr-caption">Windows 10 / 11 Ready</span>
+                </div>
+
+                <div class="apk-actions-wrapper">
+                  <div class="apk-direct-header">
+                    <h3 class="apk-package-name">VolleyTactix-Desktop-Suite-v2.4.zip</h3>
+                    <p class="apk-package-info">Desktop App + 13 Linked ML Models • Standalone Workstation • 65.2 MB</p>
+                  </div>
+
+                  <div class="apk-btn-row">
+                    <a href="/api/download/desktop" download="VolleyTactix-Desktop-Suite-v2.4.zip" class="btn-download-apk-primary"
+                      id="heroDownloadApkBtn">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="7 10 12 15 17 10" />
+                        <line x1="12" y1="15" x2="12" y2="3" />
+                      </svg>
+                      <span>Download Desktop App</span>
+                      <span class="apk-btn-version">v2.4</span>
+                    </a>
+
+                    <a href="/api/download/models" download="VolleyTactix-13-ML-Models.zip" class="glass-action-btn"
+                      title="Download the 13 standalone trained ML & DL model files (.joblib, .pt)">
+                      <span>📦 Download 13 ML Models (59.7 MB)</span>
+                    </a>
+
+                    <button class="glass-action-btn" id="attachApkBtnTrigger" title="Attach or replace Desktop Package">
+                      <span>📁 Attach Package</span>
+                    </button>
+                  </div>
+
+                  <!-- Dropzone / File Attach Section -->
+                  <div class="apk-dropzone" id="apkDropzoneBox">
+                    <input type="file" id="apkFileInput" accept=".zip,.exe,.apk" style="display:none;" />
+                    <div class="dropzone-inner" id="apkDropzoneArea">
+                      <span class="dropzone-icon">📥</span>
+                      <div class="dropzone-text-group">
+                        <strong class="dropzone-prompt">Attach / Replace Desktop Package (.zip / .exe)</strong>
+                        <span class="dropzone-sub" id="apkUploadNotice">Drag & drop your package file here or click to
+                          browse</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Benefits Row -->
+              <div class="download-benefits-row">
+                <div class="benefit-item">
+                  <span class="benefit-check">✓</span>
+                  <span>All 13 Offline ML Models Pre-Linked</span>
+                </div>
+                <div class="benefit-item">
+                  <span class="benefit-check">✓</span>
+                  <span>Instant Offline Video Analysis</span>
+                </div>
+                <div class="benefit-item">
+                  <span class="benefit-check">✓</span>
+                  <span>Full Local CPU / GPU Acceleration</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Visual Column (Desktop Workstation Monitor Graphic) -->
+            <div class="download-right-col">
+              <div class="desktop-monitor-mockup">
+                <div class="monitor-outer-frame">
+                  <!-- Monitor Top Window Bar -->
+                  <div class="monitor-window-bar">
+                    <div class="window-dot red"></div>
+                    <div class="window-dot yellow"></div>
+                    <div class="window-dot green"></div>
+                    <span class="window-title-text">VolleyTactix AI Desktop Workstation (13 Models Linked)</span>
+                  </div>
+                  <!-- Monitor Display Screen -->
+                  <div class="monitor-screen">
+                    <img src="/static/volleyball_poland_usa.jpg" alt="VolleyTactix Desktop Screen Preview"
+                      class="monitor-screen-img" />
+                    <div class="monitor-hud-overlay">
+                      <div class="monitor-hud-header">
+                        <span>💻 VolleyTactix Desktop Pro</span>
+                        <span class="monitor-hud-status">● 13 MODELS LINKED</span>
+                      </div>
+                      <div class="monitor-hud-stats">
+                        <div class="monitor-stat-chip">
+                          <span class="chip-label">Spike Speed</span>
+                          <span class="chip-val">126 km/h</span>
+                        </div>
+                        <div class="monitor-stat-chip">
+                          <span class="chip-label">Topspin</span>
+                          <span class="chip-val">2,864 rpm</span>
+                        </div>
+                        <div class="monitor-stat-chip">
+                          <span class="chip-label">Predicted Formation</span>
+                          <span class="chip-val chip-highlight">Coordinated Attack (94.2%)</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- Monitor Stand -->
+                <div class="monitor-neck"></div>
+                <div class="monitor-base"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ========================================================================= -->
+      <!-- TAB 9: TACTICAL CLASS DEEP DIVE & BROADCAST VIDEO STAGE                   -->
+      <!-- ========================================================================= -->
+      <section class="tab-stage" id="tab-class-detail-stage">
+        <div class="class-detail-container glass-card">
+
+          <!-- Navigation Bar / Breadcrumb Header -->
+          <div class="class-detail-nav-row">
+            <div class="class-nav-left">
+              <button class="glass-action-btn back-arena-btn" id="classDetailBackBtn"
+                onclick="switchTab('tab-live-match')"
+                title="Return to Live Match Arena">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="15 18 9 12 15 6" />
+                </svg>
+                <span>Back to Arena</span>
+              </button>
+              <div class="class-badge-pill-group">
+                <span class="class-category-badge" id="cdCategoryBadge">CLASS 01 • PRIMARY OFFENSIVE</span>
+                <span class="class-ai-live-tag">
+                  <span class="pulse-dot"></span> 13 AI Models Active
+                </span>
+              </div>
+            </div>
+
+            <!-- Quick 4 Classes Pill Switcher -->
+            <div class="class-switcher-pills" id="cdSwitcherPills">
+              <button class="cd-pill-btn active" data-class="attack" id="cdBtnAttack">
+                <span class="cd-pill-icon">⚡</span>
+                <span class="cd-pill-text">01. Coordinated Attack</span>
+              </button>
+              <button class="cd-pill-btn" data-class="defense" id="cdBtnDefense">
+                <span class="cd-pill-icon">🛡️</span>
+                <span class="cd-pill-text">02. Coordinated Defense</span>
+              </button>
+              <button class="cd-pill-btn" data-class="support" id="cdBtnSupport">
+                <span class="cd-pill-icon">🔄</span>
+                <span class="cd-pill-text">03. Delayed Support</span>
+              </button>
+              <button class="cd-pill-btn" data-class="breakdown" id="cdBtnBreakdown">
+                <span class="cd-pill-icon">⚠️</span>
+                <span class="cd-pill-text">04. Spacing Breakdown</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Hero Video & Metrics Split Grid -->
+          <div class="class-hero-grid">
+
+            <!-- Left: High-Definition Tactical Broadcast Video Player -->
+            <div class="class-video-showcase-panel">
+              <div class="class-video-wrapper">
+                <video id="classDetailVideo" class="class-detail-video-elem" playsinline loop controls autoplay muted>
+                  <source id="classDetailVideoSrc" src="/static/outputs/class_coordinated_attack.mp4"
+                    type="video/mp4" />
+                  Your browser does not support HTML5 MP4 video.
+                </video>
+
+                <!-- Video HUD Overlay Badges -->
+                <div class="class-video-hud-overlay">
+                  <div class="video-hud-top-strip">
+                    <span class="video-hud-tag" id="cdVideoTacticTag">COORDINATED ATTACK</span>
+                    <span class="video-hud-meta" id="cdVideoMetaTag">FIVB Regulation • 720p 60fps Pipeline</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Video Custom Analysis Control Strip -->
+              <div class="class-video-controls-strip">
+                <div class="video-ctrl-group">
+                  <button class="glass-action-btn video-ctrl-btn" id="cdPlayPauseBtn"
+                    title="Play / Pause Tactical Video">
+                    <span id="cdPlayIcon">⏸</span>
+                    <span id="cdPlayText">Pause</span>
+                  </button>
+                  <button class="glass-action-btn video-ctrl-btn" id="cdSlowMoBtn"
+                    title="Toggle 0.5x Coaching Slow Motion">
+                    <span id="cdSlowMoLabel">🐢 0.5x Slow-Mo</span>
+                  </button>
+                  <button class="glass-action-btn video-ctrl-btn" id="cdReplayBtn" title="Replay Tactical Sequence">
+                    <span>↺ Replay</span>
+                  </button>
+                </div>
+                <div class="video-ctrl-right">
+                  <button class="glass-action-btn video-ctrl-btn" id="cdFullscreenBtn" title="Fullscreen View">
+                    <span>⛶ Fullscreen</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Class Identity & Live Kinetic KPI Cards -->
+            <div class="class-kpi-summary-panel">
+              <div class="cd-title-block">
+                <h1 class="cd-main-title" id="cdTitle">Coordinated Attack</h1>
+                <p class="cd-subtitle" id="cdSubtitle">Synchronized Multi-Option Offensive Tempo with Pipe & Slide Decoy
+                  Sequencing</p>
+              </div>
+
+              <!-- 4 Real-Time Tactical Metric Cards -->
+              <div class="cd-metric-cards-grid">
+                <div class="cd-metric-card" id="cdMetric1Card">
+                  <div class="cd-metric-icon">⚡</div>
+                  <div class="cd-metric-content">
+                    <span class="cd-metric-label" id="cdMetric1Label">Spike Velocity</span>
+                    <strong class="cd-metric-val" id="cdMetric1Val">129 km/h</strong>
+                    <span class="cd-metric-sub" id="cdMetric1Sub">Pipe tempo attack</span>
+                  </div>
+                </div>
+
+                <div class="cd-metric-card" id="cdMetric2Card">
+                  <div class="cd-metric-icon">🔄</div>
+                  <div class="cd-metric-content">
+                    <span class="cd-metric-label" id="cdMetric2Label">Ball Topspin</span>
+                    <strong class="cd-metric-val" id="cdMetric2Val">2,874 rpm</strong>
+                    <span class="cd-metric-sub" id="cdMetric2Sub">Heavy downward dip</span>
+                  </div>
+                </div>
+
+                <div class="cd-metric-card" id="cdMetric3Card">
+                  <div class="cd-metric-icon">📐</div>
+                  <div class="cd-metric-content">
+                    <span class="cd-metric-label" id="cdMetric3Label">Attack Angle</span>
+                    <strong class="cd-metric-val" id="cdMetric3Val">25°</strong>
+                    <span class="cd-metric-sub" id="cdMetric3Sub">Over block seam</span>
+                  </div>
+                </div>
+
+                <div class="cd-metric-card" id="cdMetric4Card">
+                  <div class="cd-metric-icon">⏱️</div>
+                  <div class="cd-metric-content">
+                    <span class="cd-metric-label" id="cdMetric4Label">Setter Decision</span>
+                    <strong class="cd-metric-val" id="cdMetric4Val">0.24s</strong>
+                    <span class="cd-metric-sub" id="cdMetric4Sub">Release latency</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Spatial Compactness Progress Card -->
+              <div class="cd-compactness-box">
+                <div class="cd-compact-header">
+                  <span class="compact-title">Spatial Formation Compactness</span>
+                  <strong class="compact-val" id="cdCompactVal">88% (High Sync)</strong>
+                </div>
+                <div class="cd-compact-track">
+                  <div class="cd-compact-fill" id="cdCompactFill" style="width: 88%;"></div>
+                </div>
+                <div class="cd-compact-meta">
+                  <span id="cdCompactMst">Delaunay MST Variance: 0.06</span>
+                  <span id="cdCompactEntropy">Shannon Entropy: 0.42</span>
+                </div>
+              </div>
+
+              <!-- Download APK Callout -->
+              <div class="cd-apk-callout">
+                <div class="callout-text">
+                  <strong>Detect this tactical class on your phone</strong>
+                  <span>Our Android companion app runs all 13 ML models completely offline.</span>
+                </div>
+                <button class="glass-action-btn apk-hero-btn cd-apk-btn" onclick="openApkDownloadModal()">
+                  <span>Download APK</span>
+                  <span class="apk-pill-tag">v1.2</span>
+                </button>
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- In-Depth 3-Column Analytical Section -->
+          <div class="class-deep-dive-grid">
+
+            <!-- Column 1: Tactical Concept & Spatial Court Mechanics -->
+            <div class="cd-deep-card">
+              <div class="deep-card-header">
+                <span class="deep-icon">🏐</span>
+                <h3 class="deep-title">1. Spatial Court Mechanics</h3>
+              </div>
+              <p class="deep-body" id="cdConceptBody">
+                Coordinated Attack represents the pinnacle of modern elite volleyball offensive execution. In this
+                formation, all 6 players move in pre-planned synchrony during the setter's second-contact phase.
+                Multiple hitters initiate simultaneous approach angles: a quick middle 1-tempo decoy draws the opposing
+                middle blocker, while an outside pipe attacker (Zone 6) accelerates into the seam.
+              </p>
+              <div class="deep-tag-list" id="cdConceptTags">
+                <span class="deep-tag">Multi-Option Tempo</span>
+                <span class="deep-tag">Pipe Attack</span>
+                <span class="deep-tag">Decoy Sequencing</span>
+                <span class="deep-tag">Zone 6 Seam</span>
+              </div>
+            </div>
+
+            <!-- Column 2: 13-Model AI Classification Criteria -->
+            <div class="cd-deep-card">
+              <div class="deep-card-header">
+                <span class="deep-icon">🧠</span>
+                <h3 class="deep-title">2. AI Detection Criteria (13 Models)</h3>
+              </div>
+              <p class="deep-body" id="cdAiBody">
+                Our 13 sequence classifiers (Mamba-SSM, InceptionTime, HistGradientBoosting, BiLSTM) identify this
+                formation by computing the Delaunay Triangulation across near-team player keypoints. When the setter
+                touches the ball, the Minimum Spanning Tree (MST) distance contracts sharply, while player acceleration
+                vectors exhibit correlated orientation towards the net.
+              </p>
+              <div class="deep-tag-list" id="cdAiTags">
+                <span class="deep-tag">Mamba-SSM: 88.4%</span>
+                <span class="deep-tag">MST Distance Delta</span>
+                <span class="deep-tag">Voronoi Area Variance</span>
+                <span class="deep-tag">29-Frame Window</span>
+              </div>
+            </div>
+
+            <!-- Column 3: Real Match Case Study (FIVB Paris 2024 Final) -->
+            <div class="cd-deep-card">
+              <div class="deep-card-header">
+                <span class="deep-icon">🏆</span>
+                <h3 class="deep-title">3. Olympic Match Case Study</h3>
+              </div>
+              <p class="deep-body" id="cdCaseBody">
+                FIVB Paris 2024 Gold Medal Final: Poland vs USA. Set 3, 24-22. Polish setter Jan Firlej holds the ball
+                until the last 0.12s, freezing USA's blockers before executing a back-set pipe spike to Bartosz Kurek
+                #6. USA's triple block is divided by the decoy slide runner, leaving the seam exposed for a 129 km/h
+                kill.
+              </p>
+              <div class="deep-tag-list" id="cdCaseTags">
+                <span class="deep-tag">Poland vs USA</span>
+                <span class="deep-tag">Bartosz Kurek #6</span>
+                <span class="deep-tag">129 km/h Kill</span>
+                <span class="deep-tag">Set 3 Winner</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Bottom Stage Navigation Footer -->
+          <div class="class-detail-footer-row">
+            <button class="glass-action-btn back-arena-btn-lg" onclick="switchTab('tab-live-match')">
+              ← Return to Live Match Arena
+            </button>
+            <button class="glass-action-btn models-btn-lg" onclick="switchTab('tab-analytics')">
+              Explore 13 Model Benchmarks →
+            </button>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 21st.dev Drawer Backdrop Overlay (Mobile/Tablet < 1100px) -->
+
   </div>
 
-  <!-- Persistent Floating Download Suite Widget -->
-  <button id="floatingDownloadBtn" class="floating-download-widget" title="Download Complete Tactical Suite">
-    <span class="floating-dl-icon">📥</span>
-    <span class="floating-dl-text">Download Suite (ZIP)</span>
-  </button>
+  <!-- ========================================================================= -->
+  <!-- MODAL: DESKTOP APP & LINKED ML MODELS DOWNLOAD OVERLAY                    -->
+  <!-- ========================================================================= -->
+  <div class="modal-backdrop" id="apkDownloadModal" aria-hidden="true">
+    <div class="modal-window apk-modal-card">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <div class="modal-app-icon">💻</div>
+          <div>
+            <h3 class="modal-title">VolleyTactix Desktop Workstation</h3>
+            <span class="modal-sub">Standalone Windows 10/11 Suite with 13 Linked ML Models</span>
+          </div>
+        </div>
+        <button class="modal-close-btn" id="closeApkModalBtn" aria-label="Close Modal">&times;</button>
+      </div>
 
-  <script src="/static/app.js"></script>
+      <div class="modal-body">
+        <div class="modal-apk-grid">
+          <div class="modal-qr-col">
+            <div class="desktop-package-icon-box large-box" title="VolleyTactix Desktop Suite">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width:52px;height:52px;">
+                <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                <line x1="8" y1="21" x2="16" y2="21" />
+                <line x1="12" y1="17" x2="12" y2="21" />
+              </svg>
+              <span class="desktop-badge-tag">PC 64-BIT</span>
+            </div>
+            <span class="modal-qr-label">Windows 10 / 11 Workstation</span>
+          </div>
+          <div class="modal-info-col">
+            <div class="modal-features-list">
+              <div class="modal-feature-row"><span>🧠</span> <span>13 Linked Offline Models (Mamba, InceptionTime, etc.)</span></div>
+              <div class="modal-feature-row"><span>⚡</span> <span>126 km/h Spike Velocity Radar</span></div>
+              <div class="modal-feature-row"><span>🏐</span> <span>Video Upload & Whole-Team Formation Inference</span></div>
+              <div class="modal-feature-row"><span>📐</span> <span>9m × 18m Real-Time Court Grid Homography</span></div>
+            </div>
+
+            <div class="modal-download-actions">
+              <a href="/api/download/desktop" download="VolleyTactix-Desktop-Suite-v2.4.zip" class="btn-download-apk-primary"
+                id="modalDownloadApkBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                <span>Download Desktop App (65.2 MB)</span>
+              </a>
+              <a href="/api/download/models" download="VolleyTactix-13-ML-Models.zip" class="glass-action-btn"
+                style="margin-top:6px; justify-content:center; display:flex;" title="Download 13 trained ML/DL models">
+                <span>📦 Download 13 ML Models (.zip - 59.7 MB)</span>
+              </a>
+              <span class="modal-version-meta">Package: VolleyTactix-Desktop-Suite-v2.4.zip • 13 Models Linked</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sideload / Attach Zone -->
+        <div class="modal-upload-box" id="modalApkDropzone">
+          <input type="file" id="modalApkFileInput" accept=".zip,.exe,.apk" style="display:none;" />
+          <div class="modal-upload-inner" id="modalApkDropArea">
+            <span class="modal-upload-icon">📁</span>
+            <div class="modal-upload-text">
+              <strong>Attach Desktop Package (.zip / .exe)</strong>
+              <span id="modalApkUploadStatus">Drop your package file here or click to browse</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript Controller -->
+  <script src="/static/app.js?v=20261111_0028"></script>
 </body>
+
 </html>

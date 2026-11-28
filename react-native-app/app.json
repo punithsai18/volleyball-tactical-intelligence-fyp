@@ -1,0 +1,52 @@
+{
+  "expo": {
+    "name": "VolleyTactix AI",
+    "slug": "volleyball-tactical-intelligence",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0a0f1d"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.volleytactix.ai",
+      "infoPlist": {
+        "NSCameraUsageDescription": "VolleyTactix AI requires camera access to record volleyball rally videos for tactical analysis.",
+        "NSPhotoLibraryUsageDescription": "VolleyTactix AI requires photo library access to upload volleyball match clips for tactical analysis."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0a0f1d"
+      },
+      "package": "com.volleytactix.ai",
+      "permissions": [
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE",
+        "READ_MEDIA_VIDEO"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "VolleyTactix AI needs access to your gallery to upload match clips.",
+          "cameraPermission": "VolleyTactix AI needs access to your camera to record rallies."
+        }
+      ]
+    ]
+  }
+}
+
